@@ -148,6 +148,10 @@ error envelope.
 Bundle: entry 241 kB (75 kB gzip), react 52 kB (18 kB gzip), Monaco 3.35 MB loaded
 only by the playground/lesson route.
 
+Continuous integration: both jobs are green on the pull request — `typecheck ·
+test · content · e2e` and `docker image builds` (the latter builds the production
+image in CI, which is the only place the Dockerfile was executed).
+
 ## 8. Security report
 
 Implemented: scrypt (N=32768, r=8, p=1) with per-user salts and constant-time
@@ -175,8 +179,9 @@ daemon was available.
 - Branch: `arena/e59936cc-pooria-hub`, based on `main` at `c4714d8`.
 - Commits are scoped: toolchain/tooling, API core, registry, playground, docs and
   content, web app, tests, operational files, documentation.
-- Pull request: opened against `main`, **not merged** (per the delivery
-  constraints; the author does not merge their own PR).
+- Pull request: <https://github.com/xpoorib/pooria-hub/pull/1> against `main`,
+  **not merged** (per the delivery constraints; the author does not merge their
+  own PR). Both CI jobs pass on the head commit.
 - The requested branch name `feature/pooria-hub-initial-release` could not be used:
   this session is bound to `arena/e59936cc-pooria-hub` by the workspace and must
   not create or switch branches. All delivery commits live on the session branch
