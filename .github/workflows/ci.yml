@@ -55,7 +55,15 @@ jobs:
       - name: Verify every POORIA sample executes
         run: |
           set -o pipefail
-          npm run verify:content 2>&1 | tee verify-output.log
+          npm run verify:content 2>&1 | tee verify-output.log || {
+            status=$?
+            # Surface the failure as annotations: artifact downloads can be
+            # blocked for some runners and this keeps CI failures diagnosable.
+            tail -n 20 verify-output.log | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit "$status"
+          }
 
       - name: Build the web bundle
         run: npm run build -w @pooria-hub/web
