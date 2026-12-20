@@ -19,6 +19,7 @@ const checkout = path.join(vendor, 'pooria-language');
 const binary = path.join(vendor, 'pooria', 'por');
 const repo = process.env.POORIA_REPO ?? 'https://github.com/xpoorib/pooria-language.git';
 const ref = process.env.POORIA_REF ?? 'main';
+const isSha = /^[0-9a-f]{7,40}$/i.test(ref);
 
 function run(command, args, cwd) {
   return execFileSync(command, args, { cwd, stdio: 'inherit' });
@@ -32,8 +33,19 @@ let sourceDir = external ? path.resolve(external) : checkout;
 if (!external) {
   if (!fs.existsSync(path.join(checkout, '.git'))) {
     fs.mkdirSync(vendor, { recursive: true });
-    console.log(`[por] cloning ${repo} (${ref}) -> ${checkout}`);
-    run('git', ['clone', '--depth', '1', '--branch', ref, repo, checkout], root);
+    if (isSha) {
+      // A commit cannot be passed to `git clone --branch`; fetch it directly so
+      // CI builds exactly the revision this repository was verified against.
+      console.log(`[por] fetching ${ref} from ${repo} -> ${checkout}`);
+      fs.mkdirSync(checkout, { recursive: true });
+      run('git', ['init', '--quiet'], checkout);
+      run('git', ['remote', 'add', 'origin', repo], checkout);
+      run('git', ['fetch', '--depth', '1', 'origin', ref], checkout);
+      run('git', ['checkout', '--quiet', 'FETCH_HEAD'], checkout);
+    } else {
+      console.log(`[por] cloning ${repo} (${ref}) -> ${checkout}`);
+      run('git', ['clone', '--depth', '1', '--branch', ref, repo, checkout], root);
+    }
   } else {
     console.log('[por] using existing checkout');
   }

@@ -42,6 +42,9 @@ jobs:
           restore-keys: |
             pooria-${{ runner.os }}-${{ hashFiles('tooling/fetch-pooria.mjs') }}-
 
+      - name: Pin the toolchain to the commit this repository was verified against
+        run: echo "POORIA_REF=$(node -p "require('./vendor/pooria/SOURCE.json').commit")" >> "$GITHUB_ENV"
+
       - name: Build the POORIA toolchain
         run: npm run bootstrap:por
 
@@ -50,7 +53,9 @@ jobs:
       - run: npm test
 
       - name: Verify every POORIA sample executes
-        run: npm run verify:content
+        run: |
+          set -o pipefail
+          npm run verify:content 2>&1 | tee verify-output.log
 
       - name: Build the web bundle
         run: npm run build -w @pooria-hub/web
@@ -61,12 +66,13 @@ jobs:
       - name: Real `por` install from the hub registry
         run: npm run test:integration
 
-      - name: Upload failure logs
-        if: failure()
+      - name: Upload logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: logs
           path: |
+            verify-output.log
             *.log
             apps/api/*.log
           if-no-files-found: ignore
