@@ -59,9 +59,9 @@ jobs:
             status=$?
             # Surface the failure as annotations: artifact downloads can be
             # blocked for some runners and this keeps CI failures diagnosable.
-            tail -n 20 verify-output.log | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | while IFS= read -r line; do
-              echo "::error::${line}"
-            done
+            { grep -A4 -E '^- ' verify-output.log | head -40; gcc --version | head -1; } \
+              | sed -e 's/%/%25/g' -e 's/\r/%0D/g' \
+              | while IFS= read -r line; do echo "::error::${line}"; done
             exit "$status"
           }
 
