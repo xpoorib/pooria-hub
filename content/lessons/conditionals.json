@@ -1,0 +1,39 @@
+{
+  "slug": "conditionals",
+  "track": "beginner",
+  "position": 3,
+  "title": "Conditions end with end",
+  "summary": "if / then / else if / else / end — one end closes the whole chain.",
+  "minutes": 8,
+  "content": "## if / then / end\n\nBlocks open with an intro word (`then` or `do`) and close with `end`.\nA whole `else if` chain shares a single `end`:\n\n```pooria\nlet n be 15.\nif n % 15 == 0 then\n  print(\"FizzBuzz\").\nelse if n % 3 == 0 then\n  print(\"Fizz\").\nelse if n % 5 == 0 then\n  print(\"Buzz\").\nelse\n  print(to_text(n)).\nend\n```\n\nLogic uses the words `and`, `or` and `not`:\n\n```pooria\nif n > 0 and n < 100 then\n  print(\"in range\").\nend\n```\n",
+  "starterCode": "let n be 9.\n# print FizzBuzz, Fizz, Buzz or the number\n",
+  "solution": "let n be 15.\nif n % 15 == 0 then\n  print(\"FizzBuzz\").\nelse if n % 3 == 0 then\n  print(\"Fizz\").\nelse if n % 5 == 0 then\n  print(\"Buzz\").\nelse\n  print(to_text(n)).\nend\n",
+  "exercise": "Set `n` to `15` and print `FizzBuzz` by testing the most specific case first (multiples of 15, then 3, then 5).",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "Which keyword closes an if/then/else block?",
+      "options": [
+        "end",
+        "fi",
+        "done",
+        "}"
+      ],
+      "answer": 0,
+      "explanation": "Block forms close with `end` — no full stop after the keyword itself."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which operator tests equality of two values?",
+      "options": [
+        "==",
+        "=",
+        "eq",
+        "==="
+      ],
+      "answer": 0,
+      "explanation": "`==` compares; a single `=` is not an operator in POORIA and does not exist in expressions."
+    }
+  ],
+  "expectedOutput": "FizzBuzz"
+}

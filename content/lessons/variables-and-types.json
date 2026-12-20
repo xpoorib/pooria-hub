@@ -1,0 +1,39 @@
+{
+  "slug": "variables-and-types",
+  "track": "beginner",
+  "position": 2,
+  "title": "Bindings, mutation and the basic types",
+  "summary": "let, fix and set replace the assignment operator POORIA does not have.",
+  "minutes": 10,
+  "content": "## Bindings\n\nPOORIA has no `=` operator. You introduce a name with `let` (mutable) or `fix` (immutable),\nand you change a mutable name with `set ... to ...`:\n\n```pooria\nlet counter be 0.\nset counter to counter + 1.\nfix NAME be \"POORIA\".\nprint(NAME).\n```\n\nAssigning to a `fix` binding is a compile error.\n\n## Types\n\n| type | meaning | example |\n|---|---|---|\n| `Int` | 64-bit signed integer | `42` |\n| `Num` | IEEE-754 double | `3.5` |\n| `Bool` | `true` / `false` | `true` |\n| `Text` | immutable UTF-8 string | `\"hello\"` |\n| `List[T]` | ordered list | `[1, 2, 3]` |\n| `Map[K, V]` | map | `{ \"a\": 1 }` |\n\nA binding may carry an explicit type with `as`:\n\n```pooria\nlet count as Int be 3.\n```\n\nThe compiler applies exactly one implicit conversion — `Int` to `Num` — so this is legal:\n\n```pooria\nlet n as Num be 4.\n```\n",
+  "starterCode": "let x be 7.\nprint(to_text(x)).\n",
+  "solution": "let x be 7.\nset x to x * 6.\nprint(to_text(x)).\nfix NAME be \"POORIA\".\nprint(NAME).\n",
+  "exercise": "Start from `let x be 7.`, multiply it by 6 with `set`, print the result, then print the text `POORIA`.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "Which declaration introduces an immutable binding?",
+      "options": [
+        "let x be 42.",
+        "var x be 42.",
+        "const x == 42.",
+        "x == 42."
+      ],
+      "answer": 0,
+      "explanation": "`let name be value.` introduces a binding that later code cannot re-assign."
+    },
+    {
+      "id": "q2",
+      "prompt": "What is the type of the literal \"POORIA\"?",
+      "options": [
+        "Text",
+        "Int",
+        "Bool",
+        "Any"
+      ],
+      "answer": 0,
+      "explanation": "Double-quoted literals are Text; numbers are Int or Num and true/false are Bool."
+    }
+  ],
+  "expectedOutput": "42\nPOORIA"
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "records",
+  "track": "intermediate",
+  "position": 7,
+  "title": "Record types",
+  "summary": "Declare a record, construct it, read and mutate its fields.",
+  "minutes": 12,
+  "content": "## Declaring and using records\n\n```pooria\ntype Point { x as Int, y as Int }\n\nlet p be Point { x: 1, y: 2 }.\nset p.y to p.y + 40.\nprint(to_text(p.x) + \",\" + to_text(p.y)).   # 1,42\n```\n\nRecords are **mutable reference values**: passing one to a function passes the\nreference, and `==` compares identity, not field values. Fields are checked\nagainst the declaration at compile time. Generics are supported:\n`type Box[T] { value as T }`.\n",
+  "starterCode": "type Point { x as Int, y as Int }\n\nlet p be Point { x: 1, y: 2 }.\n",
+  "solution": "type Point { x as Int, y as Int }\n\nlet p be Point { x: 1, y: 2 }.\nset p.y to p.y + 40.\nprint(to_text(p.x) + \",\" + to_text(p.y)).\n",
+  "exercise": "Create a `Point` at `1, 2`, add 40 to its `y` field, and print `1,42`.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "Which operator creates a record value of type Point?",
+      "options": [
+        "Point { x: 0, y: 0 }",
+        "new Point(0, 0)",
+        "Point(0, 0)",
+        "{ Point: 0, 0 }"
+      ],
+      "answer": 0,
+      "explanation": "Record literals name the type and then use `field: value` pairs inside braces."
+    },
+    {
+      "id": "q2",
+      "prompt": "How do you read the field `x` of a record stored in `p`?",
+      "options": [
+        "p.x",
+        "p[\"x\"]",
+        "x(p)",
+        "p->x"
+      ],
+      "answer": 0,
+      "explanation": "Fields are accessed with a dot; the compiler checks the field exists on the declared type."
+    }
+  ],
+  "expectedOutput": "1,42"
+}

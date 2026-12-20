@@ -1,0 +1,39 @@
+{
+  "slug": "functions",
+  "track": "intermediate",
+  "position": 5,
+  "title": "Functions and typed parameters",
+  "summary": "function ... end, typed parameters, and return.",
+  "minutes": 12,
+  "content": "## Declaring a function\n\n```pooria\nfunction area(width as Int, height as Int) as Int\n  return width * height.\nend\n\nprint(to_text(area(6, 7))).\n```\n\n- Every parameter is typed (`name as Type`).\n- The result type follows `as` after the parameter list; without it the function returns `Void`.\n- `return expr.` returns a value, `return.` returns nothing.\n- Falling off the end of a non-`Void` function is a compile error.\n- Named functions are hoisted for *signatures*, so mutual recursion type-checks; the\n  closure is created when its declaration line executes.\n\nAnonymous functions use the same keyword in expression position and close with `end.`:\n\n```pooria\nlet double be function(x as Int) as Int\n  return x * 2.\nend.\n```\n",
+  "starterCode": "function area(width as Int, height as Int) as Int\n  return 0.\nend\n\nprint(to_text(area(6, 7))).\n",
+  "solution": "function area(width as Int, height as Int) as Int\n  return width * height.\nend\n\nprint(to_text(area(6, 7))).\n",
+  "exercise": "Implement `area(width, height)` so that `area(6, 7)` prints `42`.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "How does a named function definition end?",
+      "options": [
+        "end",
+        "end.",
+        "with a full stop after the last statement only",
+        "return"
+      ],
+      "answer": 0,
+      "explanation": "Function definitions close with `end`; statements inside still end with a full stop."
+    },
+    {
+      "id": "q2",
+      "prompt": "What does the `as Int` in `function area(w as Int, h as Int) as Int` describe?",
+      "options": [
+        "The parameter and return types",
+        "A runtime cast",
+        "A documentation comment",
+        "The default value"
+      ],
+      "answer": 0,
+      "explanation": "POORIA is statically typed: `as T` annotates both parameters and the return type, and mismatches are compile errors."
+    }
+  ],
+  "expectedOutput": "42"
+}

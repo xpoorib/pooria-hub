@@ -1,0 +1,39 @@
+{
+  "slug": "error-handling",
+  "track": "intermediate",
+  "position": 8,
+  "title": "raise, attempt, rescue",
+  "summary": "Errors are values; rescue binds an Error with message and kind.",
+  "minutes": 12,
+  "content": "## Raising and rescuing\n\n```pooria\nfunction divide(a as Int, b as Int) as Int\n  if b == 0 then\n    raise \"division by zero\".\n  end\n  return a / b.\nend\n\nattempt\n  print(divide(10, 2)).\n  print(divide(1, 0)).\nrescue e as Error\n  print(\"caught: \" + e.message).\nend\n```\n\nRuntime errors — bad indexing, failed conversions, `raise` — unwind to the nearest\n`attempt` block. `e.message` is the message text; `e.kind` distinguishes categories\nsuch as `runtime` and `fault`.\n",
+  "starterCode": "attempt\n  raise \"boom\".\nrescue e as Error\n  # print the message\nend\n",
+  "solution": "function divide(a as Int, b as Int) as Int\n  if b == 0 then\n    raise \"division by zero\".\n  end\n  return a / b.\nend\n\nattempt\n  print(to_text(divide(10, 2))).\n  print(to_text(divide(1, 0))).\nrescue e as Error\n  print(\"caught: \" + e.message).\nend\n",
+  "exercise": "Print the result of `10 / 2`, then raise `division by zero` on the next call and print `caught: division by zero`.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "Which statement raises an error with a message?",
+      "options": [
+        "raise \"division by zero\".",
+        "throw \"division by zero\".",
+        "error(\"division by zero\").",
+        "panic \"division by zero\"."
+      ],
+      "answer": 0,
+      "explanation": "`raise <value>.` produces an Error value that unwinds to the nearest rescue block."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which block catches a raised error?",
+      "options": [
+        "attempt ... rescue e as Error ... end",
+        "try ... catch ... end",
+        "begin ... except ... end",
+        "handle ... with ... end"
+      ],
+      "answer": 0,
+      "explanation": "POORIA uses `attempt`/`rescue`; the rescued Error exposes `.message`."
+    }
+  ],
+  "expectedOutput": "5\ncaught: division by zero"
+}

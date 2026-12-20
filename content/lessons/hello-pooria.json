@@ -1,0 +1,39 @@
+{
+  "slug": "hello-pooria",
+  "track": "beginner",
+  "position": 1,
+  "title": "Your first POORIA program",
+  "summary": "Statements are sentences: they end with a full stop, and print writes a line.",
+  "minutes": 6,
+  "content": "## Statements are sentences\n\nEvery POORIA statement ends with a period (`.`). There are no semicolons and no braces:\n\n```pooria\nprint(\"Hello, POORIA!\").\n```\n\n`print` is one of the seven names in the prelude: `print input len type_of to_text to_int to_num`.\nComments start with `#` and run to the end of the line.\n\n```pooria\n# this line is a comment\nprint(\"comments are ignored by the compiler\").\n```\n\n`print` writes one line. To print a number you first convert it to text with `to_text`:\n\n```pooria\nprint(to_text(42)).\n```\n",
+  "starterCode": "print(\"Hello, POORIA!\").\n",
+  "solution": "print(\"Hello, POORIA!\").\nprint(to_text(42)).\n",
+  "exercise": "Print `Hello, POORIA!` on the first line and the number `42` on the second line.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "How does every POORIA statement end?",
+      "options": [
+        "With a full stop (.)",
+        "With a semicolon (;)",
+        "With a closing brace (})",
+        "It has no terminator"
+      ],
+      "answer": 0,
+      "explanation": "POORIA statements are terminated by a full stop, which is also how a program file ends."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which prelude function writes a line to standard output?",
+      "options": [
+        "print",
+        "echo",
+        "puts",
+        "log"
+      ],
+      "answer": 0,
+      "explanation": "print is part of the prelude, so it is available without importing anything."
+    }
+  ],
+  "expectedOutput": "Hello, POORIA!\n42"
+}

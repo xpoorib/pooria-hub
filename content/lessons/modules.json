@@ -1,0 +1,39 @@
+{
+  "slug": "modules",
+  "track": "intermediate",
+  "position": 9,
+  "title": "Using the standard library",
+  "summary": "use Module. and call Module.function(...).",
+  "minutes": 10,
+  "content": "## Importing a module\n\n```pooria\nuse Strings.\nuse Math.\n\nprint(Strings.upper(\"pooria\")).\nprint(to_text(Math.floor(Math.sqrt(50.0)))).\n```\n\nFifteen modules ship with POORIA: `IO`, `Files`, `Strings`, `Collections`,\n`Conversion`, `Math`, `Time`, `JSON`, `Binary`, `Encoding`, `Net`, `HTTP`,\n`Web`, `API` and `DB`.\n\nThe playground runs untrusted code with the modules that reach the filesystem,\nthe network or native storage (`Files`, `Net`, `HTTP`, `Web`, `API`, `DB`,\n`Binary`) disabled, so `use Strings.` and `use Math.` work here but `use HTTP.` does not.\n",
+  "starterCode": "use Math.\nuse Strings.\n\n# print POORIA, then floor(sqrt(50))\n",
+  "solution": "use Math.\nuse Strings.\n\nprint(Strings.upper(\"pooria\")).\nprint(to_text(Math.floor(Math.sqrt(50.0)))).\n",
+  "exercise": "Use `Strings.upper` to print `POORIA`, then print `floor(sqrt(50))`.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "How do you import the standard Math module?",
+      "options": [
+        "use Math.",
+        "import Math.",
+        "require \"Math\".",
+        "include Math."
+      ],
+      "answer": 0,
+      "explanation": "`use Module.` imports a standard module; quoted names import local files."
+    },
+    {
+      "id": "q2",
+      "prompt": "How do you call the curated member `floor` of Math?",
+      "options": [
+        "Math.floor(3.7)",
+        "floor.Math(3.7)",
+        "Math::floor(3.7)",
+        "Math.floor 3.7"
+      ],
+      "answer": 0,
+      "explanation": "Imported members are reached as `Module.member`; an unknown member is a compile error."
+    }
+  ],
+  "expectedOutput": "POORIA\n7"
+}

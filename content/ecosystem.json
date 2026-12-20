@@ -1,0 +1,155 @@
+{
+  "updatedAt": "2026-12-20",
+  "components": [
+    {
+      "name": "POORIA Language",
+      "slug": "language",
+      "status": "available",
+      "kind": "language",
+      "summary": "The language itself: C11 compiler, bytecode verifier, custom VM, GC and a 15-module standard library.",
+      "repository": "https://github.com/xpoorib/pooria-language",
+      "evidence": "Built from source in this environment (make) and exercised by examples/lessons in this hub; `por version` reports pooria 0.1.0.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria VM",
+      "slug": "vm",
+      "status": "available",
+      "kind": "runtime",
+      "summary": "Stack-based bytecode VM with frames, upvalues, try/unwind and overflow guards; loads only verified .pbc images.",
+      "repository": "https://github.com/xpoorib/pooria-language",
+      "evidence": "The playground executes real programs on this VM inside the sandbox.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Framework",
+      "slug": "framework",
+      "status": "experimental",
+      "kind": "framework",
+      "summary": "HTTP server framework (Web), REST layer (API) and storage engine (DB) written in POORIA. Ships in the standard library.",
+      "repository": "https://github.com/xpoorib/pooria-framework",
+      "evidence": "Routing, middleware and JSON envelopes are exercised by the upstream integration suite. No TLS, auth or query layer yet, so POORIA Hub's own API is a documented compatibility layer.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "PooriaDB",
+      "slug": "db",
+      "status": "experimental",
+      "kind": "database",
+      "summary": "Persistent key-value store with 4096-byte slotted pages, WAL, CRC-checked records and file locking.",
+      "repository": "https://github.com/xpoorib/pooria-db",
+      "evidence": "One writer per process and no queries or secondary indexes; not suitable as the multi-tenant hub database. See docs/POORIA_CAPABILITIES.md for the storage-adapter decision.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Registry",
+      "slug": "registry",
+      "status": "available",
+      "kind": "service",
+      "summary": "This registry: publish, search, ownership, yanking, deprecation and download statistics over a POORIA-compatible document tree.",
+      "repository": "https://github.com/xpoorib/pooria-hub",
+      "evidence": "`por install <pkg> --registry /registry` resolves and verifies archives served by this hub (see tests/integration/registry-por.sh).",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Playground",
+      "slug": "playground",
+      "status": "available",
+      "kind": "service",
+      "summary": "Monaco-based editor that compiles and runs POORIA on the real VM in an isolated sandbox with CPU, memory, time and output limits.",
+      "repository": "https://github.com/xpoorib/pooria-hub",
+      "evidence": "Every lesson exercise and example in this hub is executed through the same sandbox path.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Docs",
+      "slug": "docs",
+      "status": "available",
+      "kind": "docs",
+      "summary": "Versioned documentation generated from verified language behaviour, with every code sample checked against the runtime.",
+      "repository": "https://github.com/xpoorib/pooria-hub",
+      "evidence": "Sample programs are the same files the test suite runs.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Learn",
+      "slug": "learn",
+      "status": "available",
+      "kind": "learning",
+      "summary": "Beginner and intermediate tracks with exercises graded by running code on the real runtime.",
+      "repository": "https://github.com/xpoorib/pooria-hub",
+      "evidence": "All 9 lessons are validated against `por` at seed time; mismatches fail the seed.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Exchange",
+      "slug": "community",
+      "status": "available",
+      "kind": "community",
+      "summary": "Questions, discussions, bug reports and feature requests with moderation, reactions and reports.",
+      "repository": "https://github.com/xpoorib/pooria-hub",
+      "evidence": "Discussions, comments, reactions and the moderation queue are covered by API tests.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "Pooria Studio",
+      "slug": "studio",
+      "status": "planned",
+      "kind": "tooling",
+      "summary": "A desktop IDE for POORIA with project templates, a debugger and a package workspace.",
+      "repository": null,
+      "evidence": "Not started upstream; the standalone LSP and debugger are on the language roadmap.",
+      "version": null
+    },
+    {
+      "name": "Pooria UI",
+      "slug": "ui",
+      "status": "planned",
+      "kind": "library",
+      "summary": "Server-rendered component library on top of the Web framework.",
+      "repository": null,
+      "evidence": "No upstream implementation exists yet.",
+      "version": null
+    },
+    {
+      "name": "Pooria Cloud",
+      "slug": "cloud",
+      "status": "planned",
+      "kind": "platform",
+      "summary": "Managed deploys for POORIA services.",
+      "repository": null,
+      "evidence": "Requires TLS termination, process isolation and billing — none of it exists upstream.",
+      "version": null
+    },
+    {
+      "name": "Pooria AI",
+      "slug": "ai",
+      "status": "planned",
+      "kind": "library",
+      "summary": "Model tooling and inference bindings for POORIA.",
+      "repository": null,
+      "evidence": "No upstream implementation; the language has no FFI for model runtimes yet.",
+      "version": null
+    },
+    {
+      "name": "Pooria Mobile",
+      "slug": "mobile",
+      "status": "unavailable",
+      "kind": "platform",
+      "summary": "Mobile runtime target.",
+      "repository": null,
+      "evidence": "The VM targets desktop POSIX and Windows only; there is no mobile port.",
+      "version": null
+    },
+    {
+      "name": "Pooria Game",
+      "slug": "game",
+      "status": "unavailable",
+      "kind": "library",
+      "summary": "Game loop, input and rendering bindings.",
+      "repository": null,
+      "evidence": "No graphics bindings exist in the language or its standard library.",
+      "version": null
+    }
+  ]
+}
