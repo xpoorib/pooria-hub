@@ -1,0 +1,39 @@
+{
+  "slug": "lists-and-maps",
+  "track": "intermediate",
+  "position": 6,
+  "title": "Lists, maps and the Collections module",
+  "summary": "Literals, len, indexing, sorting, and per-key assignment.",
+  "minutes": 14,
+  "content": "## Lists\n\n```pooria\nlet xs be [3, 1, 2].\nprint(to_text(len(xs))).       # 3\nprint(to_text(xs[0])).         # 3\nset xs[0] to 30.\n```\n\n## Maps\n\n```pooria\nlet counts be { \"a\": 1 }.\nset counts[\"b\"] to 2.\nprint(to_text(counts[\"b\"])).   # 2\nprint(to_text(Collections.has(counts, \"c\"))).   # false\n```\n\n`use Collections.` adds `sum`, `sort`, `reverse`, `keys`, `values`, `has`,\n`contains`, `index_of`, `push`, `pop` and the higher-order helpers\n`map_list`, `filter`, `reduce`, `any`, `all`.\n\n```pooria\nuse Collections.\n\nlet xs be [1, 2, 3].\nprint(to_text(Collections.sum(xs))).       # 6\nfor n in Collections.sort([3, 1, 2]) do\n  print(to_text(n)).\nend\n```\n\nIndexing outside the bounds raises a runtime error (`index 10 out of bounds (length 3)`),\nwhich you can catch with `attempt`.\n",
+  "starterCode": "use Collections.\n\nlet xs be [3, 1, 2].\n",
+  "solution": "use Collections.\n\nlet xs be [3, 1, 2].\nprint(to_text(len(xs))).\nprint(to_text(Collections.sum(xs))).\nfor n in Collections.sort(xs) do\n  print(to_text(n)).\nend\nlet counts be { \"a\": 1 }.\nset counts[\"b\"] to 2.\nprint(to_text(counts[\"b\"])).\n",
+  "exercise": "Print the length of `[3, 1, 2]`, its sum, each element in ascending order, then set `counts[\"b\"] to 2` in a map and print it.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "What is the index of the first element of a list?",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "It depends on the literal"
+      ],
+      "answer": 0,
+      "explanation": "Lists are zero-indexed, so lengths are one greater than the last valid index."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which prelude function returns the number of items in a list or map?",
+      "options": [
+        "len",
+        "size",
+        "count",
+        "length"
+      ],
+      "answer": 0,
+      "explanation": "`len(xs)` is in the prelude and works for Text, lists and maps."
+    }
+  ],
+  "expectedOutput": "3\n6\n1\n2\n3\n2"
+}

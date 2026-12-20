@@ -1,0 +1,25 @@
+# dependencies and build output are produced inside the image
+node_modules
+**/node_modules
+dist
+**/dist
+*.tsbuildinfo
+
+# runtime state and secrets never belong in an image
+data/*
+!data/.gitkeep
+.env
+.env.*
+!.env.example
+*.log
+
+# upstream checkout and binary are rebuilt in the build stage
+vendor/pooria-language
+vendor/pooria/por
+vendor/pooria/*.dSYM
+
+.git
+.github
+coverage
+tests/e2e
+playwright-report

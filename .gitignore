@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+.npm/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# runtime data (databases, mirrored archives, seeded credentials)
+data/*
+!data/.gitkeep
+
+# the upstream language checkout and its build products (fetched by tooling/fetch-pooria.mjs)
+vendor/pooria-language/
+vendor/pooria/por
+vendor/pooria/BUILD.json
+vendor/pooria/*.dSYM
+
+# local env and logs
+.env
+.env.local
+*.log
+logs/
+
+# editor/OS noise
+.DS_Store
+.idea/
+.vscode/

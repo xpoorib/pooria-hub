@@ -1,0 +1,37 @@
+{
+  "name": "pooria-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POORIA Hub \u2014 the official developer platform for the POORIA programming language",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "bootstrap:por": "node tooling/fetch-pooria.mjs",
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @pooria-hub/api",
+    "dev:web": "npm run dev -w @pooria-hub/web",
+    "build": "npm run build -w @pooria-hub/api && npm run build -w @pooria-hub/web",
+    "start": "node apps/api/dist/server.js",
+    "seed": "npm run seed -w @pooria-hub/api",
+    "test": "npm run test -w @pooria-hub/api",
+    "test:e2e": "node tooling/e2e.mjs",
+    "lint": "npm run typecheck",
+    "typecheck": "npm run typecheck -w @pooria-hub/api && npm run typecheck -w @pooria-hub/web",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json,html}\" \"docs/**/*.md\" \"*.md\"",
+    "test:all": "npm run typecheck && npm run test && npm run test:e2e && npm run verify:content && npm run test:integration",
+    "test:integration": "bash tests/integration/registry-por.sh",
+    "verify:content": "node tooling/verify-content.mjs",
+    "verify": "npm run typecheck && npm run build && npm run test:all"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2"
+  }
+}

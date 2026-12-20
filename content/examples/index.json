@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "hello",
+    "title": "Hello, POORIA!",
+    "description": "The smallest program: one statement, one full stop.",
+    "file": "hello.por",
+    "expectedOutput": "Hello, POORIA!"
+  },
+  {
+    "slug": "fizzbuzz",
+    "title": "FizzBuzz",
+    "description": "if / else if inside a counted for-loop.",
+    "file": "fizzbuzz.por",
+    "expectedOutput": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz"
+  },
+  {
+    "slug": "wordcount",
+    "title": "Word frequencies",
+    "description": "Strings, Collections and maps working together.",
+    "file": "wordcount.por",
+    "expectedOutput": "and: 1\nbarked: 1\nbrown: 1\ndog: 2\nfox: 3\njumps: 1\nlazy: 1\nover: 1\nquick: 4\nran: 1\nthe: 5\ndistinct words: 11"
+  },
+  {
+    "slug": "stats",
+    "title": "Descriptive statistics",
+    "description": "Functions, typed lists and Math.sqrt.",
+    "file": "stats.por",
+    "expectedOutput": "n      = 10\nmean   = 5.5\nvar    = 4.25\nstddev = 2.06155281280883"
+  },
+  {
+    "slug": "errors",
+    "title": "Raising and rescuing",
+    "description": "raise and attempt/rescue with an Error binding.",
+    "file": "errors.por",
+    "expectedOutput": "5\ncaught: division by zero\nstill running"
+  },
+  {
+    "slug": "records",
+    "title": "Record types",
+    "description": "Declare a record, construct it, mutate a field.",
+    "file": "records.por",
+    "expectedOutput": "origin = (0, 0)\nmoved  = (4, 4)"
+  },
+  {
+    "slug": "strings",
+    "title": "String helpers",
+    "description": "Strings.upper, capitalize, reverse, split and join.",
+    "file": "strings.por",
+    "expectedOutput": "POORIA\nPooria\nairoop\n6\na | b | c\n2"
+  },
+  {
+    "slug": "json",
+    "title": "JSON round-trip",
+    "description": "JSON.stringify, JSON.parse and Conversion helpers.",
+    "file": "json.por",
+    "expectedOutput": "{\"stable\":false,\"name\":\"pooria\",\"version\":\"0.1.0\"}\ntrue\ntrue\n42"
+  },
+  {
+    "slug": "collections",
+    "title": "Higher-order helpers",
+    "description": "Collections.map_list, filter and reduce with closures.",
+    "file": "collections.por",
+    "expectedOutput": "2\n4\n6\n8\n10\n12\nevens: 3\ntotal: 21"
+  }
+]

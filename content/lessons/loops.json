@@ -1,0 +1,39 @@
+{
+  "slug": "loops",
+  "track": "beginner",
+  "position": 4,
+  "title": "Counted and conditional loops",
+  "summary": "for i from a to b do ... end, for x in xs do ... end, while ... do ... end.",
+  "minutes": 10,
+  "content": "## Three loop forms\n\n```pooria\n# counted loop, inclusive on both ends\nlet total be 0.\nfor i from 1 to 10 do\n  set total to total + i.\nend\nprint(to_text(total)).\n```\n\n```pooria\n# iterate a list\nfor word in [\"alpha\", \"beta\"] do\n  print(word).\nend\n```\n\n```pooria\n# conditional loop\nlet n be 3.\nwhile n > 0 do\n  print(to_text(n)).\n  set n to n - 1.\nend\n```\n\n`break` exits a loop and `continue` skips to the next iteration.\n",
+  "starterCode": "let total be 0.\nfor i from 1 to 10 do\n  # add i to total\nend\nprint(to_text(total)).\n",
+  "solution": "let total be 0.\nfor i from 1 to 10 do\n  set total to total + i.\nend\nprint(to_text(total)).\nlet n be 3.\nwhile n > 0 do\n  print(to_text(n)).\n  set n to n - 1.\nend\n",
+  "exercise": "Sum the numbers 1 to 10 and print the total (55), then count down from 3 to 1 with a while loop.",
+  "quiz": [
+    {
+      "id": "q1",
+      "prompt": "How many times does `for i from 1 to 3 do ... end` run the body?",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "The range from 1 to 3 is inclusive, so the body runs for 1, 2 and 3."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which loop form suits a condition whose iteration count is unknown?",
+      "options": [
+        "while condition do ... end",
+        "for i in list do ... end",
+        "repeat ... end",
+        "for i from 1 to n do ... end"
+      ],
+      "answer": 0,
+      "explanation": "`while` re-checks its condition before every iteration; the `for` forms iterate a fixed range or collection."
+    }
+  ],
+  "expectedOutput": "55\n3\n2\n1"
+}

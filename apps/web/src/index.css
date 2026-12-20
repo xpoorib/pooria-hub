@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --border: #d5dbe2;
+  --fg: #0d1117;
+  --muted: #57606a;
+  --primary: #facc15;
+  --primary-fg: #221b00;
+  --code-bg: #0d1117;
+  --code-fg: #e6edf3;
+  --danger: #cf222e;
+  --success: #1a7f37;
+  --warning: #9a6700;
+}
+
+.dark {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1c232c;
+  --border: #30363d;
+  --fg: #f0f6fc;
+  --muted: #8b949e;
+  --primary: #facc15;
+  --primary-fg: #221b00;
+  --code-bg: #0b0f14;
+  --code-fg: #e6edf3;
+  --danger: #ff7b72;
+  --success: #3fb950;
+  --warning: #d29922;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primaryfg: var(--primary-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    min-height: 100vh;
+  }
+  ::selection {
+    background: rgba(250, 204, 21, 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-border rounded-lg;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface2
+      px-3 py-2 text-sm font-medium text-fg transition-colors
+      hover:border-muted disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-primary text-primaryfg hover:bg-primary/90 hover:border-transparent;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent hover:bg-surface2;
+  }
+  .btn-danger {
+    @apply border-danger/40 text-danger hover:bg-danger/10;
+  }
+  .input {
+    @apply w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg
+      placeholder:text-muted focus:border-primary focus:outline-none;
+  }
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-border bg-surface2
+      px-2.5 py-0.5 text-xs text-muted;
+  }
+  .link {
+    @apply text-fg underline decoration-border hover:decoration-primary;
+  }
+  .code-inline {
+    @apply rounded bg-surface2 px-1.5 py-0.5 font-mono text-[0.85em] text-fg;
+  }
+  .table-hub {
+    @apply w-full border-collapse text-sm;
+  }
+  .table-hub th {
+    @apply border-b border-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .table-hub td {
+    @apply border-b border-border/60 px-3 py-2 align-top;
+  }
+}
+
+/* Markdown rendering (sanitised server-side) */
+.prose-hub {
+  @apply text-[15px] leading-7 text-fg;
+}
+.prose-hub h1 {
+  @apply mt-2 mb-4 text-2xl font-semibold tracking-tight;
+}
+.prose-hub h2 {
+  @apply mt-8 mb-3 border-b border-border pb-2 text-xl font-semibold;
+}
+.prose-hub h3 {
+  @apply mt-6 mb-2 text-lg font-semibold;
+}
+.prose-hub p {
+  @apply my-3;
+}
+.prose-hub a {
+  @apply text-fg underline decoration-primary/60 hover:decoration-primary;
+}
+.prose-hub ul {
+  @apply my-3 list-disc pl-6;
+}
+.prose-hub ol {
+  @apply my-3 list-decimal pl-6;
+}
+.prose-hub li {
+  @apply my-1;
+}
+.prose-hub blockquote {
+  @apply my-4 border-l-4 border-primary/60 bg-surface2/60 px-4 py-1 text-muted;
+}
+.prose-hub code {
+  @apply rounded bg-surface2 px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.prose-hub pre {
+  @apply my-4 overflow-x-auto rounded-lg border border-border p-4 font-mono text-[13px] leading-6;
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+.prose-hub pre code {
+  @apply bg-transparent p-0 text-[13px];
+}
+.prose-hub table {
+  @apply my-4 w-full border-collapse text-sm;
+}
+.prose-hub th,
+.prose-hub td {
+  @apply border border-border px-3 py-2 text-left;
+}
+.prose-hub th {
+  @apply bg-surface2 font-semibold;
+}
+.prose-hub hr {
+  @apply my-8 border-border;
+}
+.prose-hub img {
+  @apply my-4 max-w-full rounded-lg border border-border;
+}
+
+/* RTL support */
+[dir="rtl"] .prose-hub ul,
+[dir="rtl"] .prose-hub ol {
+  padding-left: 0;
+  padding-right: 1.5rem;
+}
+
+.monaco-editor,
+.monaco-editor .overflow-guard {
+  border-radius: 0.5rem;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.skeleton {
+  @apply rounded bg-surface2;
+  animation: shimmer 1.4s ease-in-out infinite;
+}

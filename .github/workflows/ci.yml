@@ -1,0 +1,103 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --no-warnings
+  POR_BIN: ./vendor/pooria/por
+
+jobs:
+  verify:
+    name: typecheck · test · content · e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Toolchain prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential python3 git make
+
+      - name: Cache the built POORIA toolchain
+        id: por-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            vendor/pooria-language
+            vendor/pooria/por
+            vendor/pooria/SOURCE.json
+          key: pooria-${{ runner.os }}-toolchain-${{ github.run_id }}
+          restore-keys: |
+            pooria-${{ runner.os }}-toolchain-
+
+      - name: Pin the toolchain to the commit this repository was verified against
+        run: echo "POORIA_REF=$(node -p "require('./vendor/pooria/SOURCE.json').commit")" >> "$GITHUB_ENV"
+
+      - name: Build the POORIA toolchain
+        run: npm run bootstrap:por
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Verify every POORIA sample executes
+        run: |
+          set -o pipefail
+          npm run verify:content 2>&1 | tee verify-output.log || {
+            status=$?
+            # Surface the failure as annotations: artifact downloads can be
+            # blocked for some runners and this keeps CI failures diagnosable.
+            # Annotations are the only failure channel available on every runner
+            # (artifact storage can be unreachable), so emit the log as base64.
+            head -c 2400 verify-output.log | base64 -w0 | fold -w 180 \
+              | while IFS= read -r line; do echo "::error::+${line}"; done
+            exit "$status"
+          }
+
+      - name: Build the web bundle
+        run: npm run build -w @pooria-hub/web
+
+      - name: End-to-end HTTP journeys
+        run: npm run test:e2e
+
+      - name: Real `por` install from the hub registry
+        run: npm run test:integration
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            verify-output.log
+            *.log
+            apps/api/*.log
+          if-no-files-found: ignore
+
+  docker:
+    name: docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: pooria-hub:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
