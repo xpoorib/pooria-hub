@@ -1,0 +1,10 @@
+{
+  "repo": "https://github.com/xpoorib/pooria-language.git",
+  "ref": "main",
+  "commit": "b52ee819d0db11346a1edef8ec707cb721896152",
+  "version": "pooria 0.1.0",
+  "source": "vendor/pooria-language",
+  "registry": "vendor/pooria-language/registry",
+  "builtAt": "2026-12-20T18:22:36.410Z",
+  "note": "Built locally by `npm run bootstrap:por`; the binary and the upstream checkout are not committed."
+}
