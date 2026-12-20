@@ -31,7 +31,7 @@
     "verify": "npm run typecheck && npm run build && npm run test:all"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.1.0",
     "prettier": "^3.4.2"
   }
 }
