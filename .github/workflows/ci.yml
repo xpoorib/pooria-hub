@@ -41,9 +41,9 @@ jobs:
             vendor/pooria-language
             vendor/pooria/por
             vendor/pooria/SOURCE.json
-          key: pooria-${{ runner.os }}-${{ hashFiles('tooling/fetch-pooria.mjs') }}-${{ github.run_id }}
+          key: pooria-${{ runner.os }}-gcc12-${{ github.run_id }}
           restore-keys: |
-            pooria-${{ runner.os }}-${{ hashFiles('tooling/fetch-pooria.mjs') }}-
+            pooria-${{ runner.os }}-gcc12-
 
       - name: Pin the toolchain to the commit and compiler this repository was verified against
         run: |

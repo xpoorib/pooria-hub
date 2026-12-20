@@ -13,6 +13,7 @@ data/*
 # the upstream language checkout and its build products (fetched by tooling/fetch-pooria.mjs)
 vendor/pooria-language/
 vendor/pooria/por
+vendor/pooria/BUILD.json
 vendor/pooria/*.dSYM
 
 # local env and logs

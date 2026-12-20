@@ -56,8 +56,21 @@ if (!external) {
 }
 
 const porInSource = path.join(sourceDir, 'por');
-if (!fs.existsSync(porInSource)) {
-  console.log(`[por] building the toolchain (make${cc ? ` CC=${cc}` : ''}) — this takes about 10 seconds`);
+const buildFile = path.join(vendor, 'pooria', 'BUILD.json');
+let previousBuild = null;
+try {
+  previousBuild = JSON.parse(fs.readFileSync(buildFile, 'utf8'));
+} catch {
+  previousBuild = null;
+}
+const wantedCc = cc || 'default';
+const compilerChanged = previousBuild && previousBuild.cc !== wantedCc;
+if (!fs.existsSync(porInSource) || compilerChanged) {
+  console.log(
+    `[por] building the toolchain (make${cc ? ` CC=${cc}` : ''})${compilerChanged ? ' — compiler changed, rebuilding' : ''}` +
+      ' — this takes about 10 seconds',
+  );
+  if (compilerChanged) execFileSync('make', ['clean'], { cwd: sourceDir, stdio: 'inherit' });
   execFileSync('make', [], {
     cwd: sourceDir,
     stdio: 'inherit',
@@ -72,6 +85,10 @@ fs.chmodSync(binary, 0o755);
 
 const version = execFileSync(binary, ['version'], { encoding: 'utf8' }).trim();
 console.log(`[por] ready: ${binary} (${version})`);
+
+// Record which compiler produced the binary so a cached checkout built with a
+// different compiler is rebuilt instead of silently reused.
+fs.writeFileSync(buildFile, JSON.stringify({ ref, cc: wantedCc, builtAt: new Date().toISOString() }, null, 2) + '\n');
 
 // Persist where the toolchain came from so the API and seed can report it.
 fs.writeFileSync(
