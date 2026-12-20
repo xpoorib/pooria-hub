@@ -32,7 +32,7 @@ jobs:
 
       - name: Cache the built POORIA toolchain
         id: por-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             vendor/pooria-language
