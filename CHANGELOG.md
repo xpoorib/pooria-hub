@@ -75,3 +75,7 @@ by `npm run verify:content`; the counts are the ones reported by the commands in
   surfaced.
 - Lesson solutions were reachable before completing the exercise; they now unlock
   only after a passing run.
+- `verify-content` resolved a relative `POR_BIN` against the scratch working
+  directory of each run, so CI reported every POORIA sample as failed with no
+  message; the binary is resolved to an absolute path and failures now report
+  exit status, signal and stderr.

@@ -14,7 +14,10 @@ import path from 'node:path';
 
 const execFileAsync = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
-const POR = process.env.POR_BIN ?? path.join(root, 'vendor/pooria/por');
+// Resolve the binary to an absolute path: programs are executed with `cwd` set to
+// a scratch directory, so a relative POR_BIN would be looked up there and every
+// run would fail without a message.
+const POR = path.resolve(root, process.env.POR_BIN ?? path.join(root, 'vendor/pooria/por'));
 
 // Samples that need a network listener, the host filesystem or a database
 // connection are compile-checked (`por check`) instead of executed: running them
@@ -33,7 +36,17 @@ async function checkProgram(source) {
     await execFileAsync(POR, ['check', file], { timeout: 20_000, cwd: dir });
     return { ok: true, stdout: '' };
   } catch (error) {
-    return { ok: false, stdout: error.stdout ?? '', stderr: error.stderr ?? String(error) };
+    const detail = [
+      error.code ? `spawn/exit: ${error.code}` : '',
+      error.signal ? `signal: ${error.signal}` : '',
+      typeof error.status === 'number' ? `exit status: ${error.status}` : '',
+      (error.stderr ?? '').toString(),
+      (error.stdout ?? '').toString(),
+      error.stderr === undefined && !error.status ? String(error.message ?? error) : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return { ok: false, stdout: '', stderr: detail };
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
@@ -47,7 +60,17 @@ async function runProgram(source) {
     const { stdout } = await execFileAsync(POR, ['run', file], { timeout: 20_000, cwd: dir });
     return { ok: true, stdout };
   } catch (error) {
-    return { ok: false, stdout: error.stdout ?? '', stderr: error.stderr ?? String(error) };
+    const detail = [
+      error.code ? `spawn/exit: ${error.code}` : '',
+      error.signal ? `signal: ${error.signal}` : '',
+      typeof error.status === 'number' ? `exit status: ${error.status}` : '',
+      (error.stderr ?? '').toString(),
+      (error.stdout ?? '').toString(),
+      error.stderr === undefined && !error.status ? String(error.message ?? error) : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return { ok: false, stdout: '', stderr: detail };
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

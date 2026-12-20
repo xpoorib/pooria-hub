@@ -106,6 +106,7 @@ the invalid `por init` template and the missing upstream licence.
 | 11 | Seed could not find the registry after SOURCE.json became portable | relative path used directly | resolve against repo root (absolute paths still supported) | seed run in CI |
 | 12 | No security headers | not implemented | CSP (no `unsafe-eval`), nosniff, DENY, referrer/permissions policies, HSTS | header tests (unit + e2e) |
 | 13 | Docs snippets were skipped silently | skip markers hid whole blocks | `no-run` blocks are compile-checked; `no-check` counted explicitly | `verify:content` output |
+| 14 | CI reported all 38 content samples as failed with empty stderr | the verifier resolved a relative `POR_BIN` against each program's scratch cwd | resolve the binary to an absolute path; failures now report exit status/signal/stderr | CI runs `verify:content` with the relative `POR_BIN` from the workflow env |
 
 ## 7. Test evidence
 
@@ -180,6 +181,20 @@ daemon was available.
   this session is bound to `arena/e59936cc-pooria-hub` by the workspace and must
   not create or switch branches. All delivery commits live on the session branch
   and the PR is opened from it.
+
+### CI note
+
+The first CI runs failed at content verification. The cause was the relative
+`POR_BIN=./vendor/pooria/por` from the workflow environment being resolved against
+the scratch directory, not the toolchain: `por version` succeeded during bootstrap
+while every `por run` failed silently. The verifier now resolves the path and
+reports exit status/signal/stderr, and CI additionally pins `POORIA_REF` to the
+commit in `vendor/pooria/SOURCE.json` so content is checked against the exact
+toolchain the repository was verified with. An intermediate commit also pinned
+gcc-12 on a hypothesis that the runner's GCC 15 miscompiled the VM; that was
+disproven (the failure reproduced locally with the relative path and vanished with
+the fix), and the pin was reverted in the follow-up commit rather than left as an
+unverified workaround.
 
 ## 10. Run instructions
 
