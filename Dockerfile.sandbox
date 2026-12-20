@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.7
+# Minimal image for the playground's `docker` isolation backend: it contains only
+# the POORIA runtime and an unprivileged user. The API runs it as
+#
+#   docker run --rm --network none --read-only --tmpfs /tmp \
+#     --memory 256m --cpus 0.5 --pids-limit 64 \
+#     --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 \
+#     -v <job-dir>:/work:ro pooria/pooria-sandbox:0.1.0 run /work/main.por
+#
+# Build: docker build -f Dockerfile.sandbox -t pooria/pooria-sandbox:0.1.0 .
+
+ARG NODE_VERSION=22-bookworm
+
+FROM node:${NODE_VERSION} AS toolchain
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git make gcc libc6-dev python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY package.json ./
+COPY tooling/fetch-pooria.mjs ./tooling/fetch-pooria.mjs
+RUN node tooling/fetch-pooria.mjs
+
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=toolchain /src/vendor/pooria/por /usr/local/bin/por
+COPY --from=toolchain /src/vendor/pooria/SOURCE.json /usr/local/share/pooria/SOURCE.json
+RUN chmod 0755 /usr/local/bin/por && mkdir -p /work && chmod 0777 /work
+
+LABEL org.opencontainers.image.title="POORIA sandbox" \
+      org.opencontainers.image.description="Runtime-only image used by the POORIA Hub playground" \
+      org.opencontainers.image.licenses="MIT"
+
+WORKDIR /work
+USER 65534:65534
+ENTRYPOINT ["/usr/local/bin/por"]
