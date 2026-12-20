@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes to POORIA Hub are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
+to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-20
+
+First delivery of the platform. Everything below is covered by the test suite or
+by `npm run verify:content`; the counts are the ones reported by the commands in
+`docs/ENGINEERING_REPORT.md`.
+
+### Added
+
+- **Registry**: `.ppkg` publishing with POORIA's own archive and manifest rules,
+  semver ranges and dependency resolution, README rendering, owners and
+  maintainers, version history, yank/unyank (refuses to yank the last installable
+  version), deprecation, checksum-pinned downloads, download statistics,
+  in-registry verification, abuse reporting and a per-package dashboard.
+- **POORIA-compatible registry tree** at `/registry` (`index.json`,
+  `packages/<name>/package.json`, `packages/<name>/versions.json`,
+  `releases/<name>/<file>.ppkg` and `.sha256`), proven by installing from it with
+  the real `por` client.
+- **Playground** on the real runtime with Monaco, POORIA syntax highlighting,
+  stdout/stderr/diagnostics/duration, curated examples, reset, snippet sharing,
+  download, mobile layout, concurrency gate and two isolation backends
+  (`docker`, `subprocess`).
+- **Documentation portal**: 21 pages, versioned (`0.1.0`, `?version=` validation),
+  full-text navigation, rendered Markdown and 38 samples executed or
+  compile-checked by `npm run verify:content`.
+- **Community**: profiles, discussions with categories and tags, threaded
+  comments, reactions, notifications inbox, reports and a moderator queue with an
+  audit log, plus a shared-snippets gallery.
+- **Learning paths**: beginner and intermediate tracks, 9 lessons with executable
+  solutions, runtime-graded exercises, server-graded quizzes (18 questions, answer
+  keys never sent to the browser), progress tracking and solutions that unlock
+  after an exercise passes.
+- **Showcase and ecosystem directory**: project submissions with statuses, and a
+  directory that labels each component `available`, `experimental`, `planned` or
+  `unavailable` with the evidence for `available` entries.
+- **REST API**: 80 documented paths / 86 operations, cookie sessions, optional
+  bearer tokens, scrypt passwords, roles, CSRF double-submit, origin allowlist,
+  Zod validation, pagination, per-route rate limits and an OpenAPI document whose
+  coverage is enforced by a test.
+- **UI**: original dark/light theme on the POORIA palette, responsive from 360 px,
+  keyboard accessible, English and Persian with RTL.
+- **Operations**: Dockerfile, docker-compose, GitHub Actions CI, seeding script,
+  content verifier, HTTP end-to-end suite, registry integration suite.
+
+### Security
+
+- Hardening headers on every response (CSP without `unsafe-eval`, nosniff, DENY
+  framing, referrer and permissions policies, HSTS on HTTPS).
+- Untrusted POORIA code runs out of process with CPU/memory/output caps, a module
+  blocklist and a wall-clock kill; timeouts (including CPU-limit kills) are
+  reported as `timeout`.
+- Package archives are re-hashed on download; registry documents are generated
+  from the database rather than trusted from disk.
+
+### Fixed during delivery
+
+- Fastify 5 rejects reference-type request decorators — auth context is now
+  attached in an `onRequest` hook.
+- `application/octet-stream` publishes returned 415 — the content-type parser now
+  accepts raw and multipart uploads.
+- Content paths resolved against the process working directory, so tests and the
+  built server could not find `content/` — resolved from a discovered repo root.
+- The foreign-origin guard was too permissive outside production; only localhost
+  and workspace preview hosts are exempt now.
+- Monaco was pinned to the entry `modulepreload` (3.3 MB on first paint) — the
+  manual chunk was removed so it loads only with the playground/lesson pages.
+- Diagnostic parsing dropped bare runtime messages; one fallback diagnostic is now
+  surfaced.
+- Lesson solutions were reachable before completing the exercise; they now unlock
+  only after a passing run.
