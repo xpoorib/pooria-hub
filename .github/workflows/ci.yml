@@ -28,7 +28,10 @@ jobs:
           cache: npm
 
       - name: Toolchain prerequisites
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential python3 git make
+        # gcc-12: POORIA 0.1.0 is known-good with GCC <= 14. GCC 15 (the default
+        # on ubuntu-24.04) miscompiles the VM and crashes on some programs — see
+        # docs/UPSTREAM_PROPOSALS.md proposal 9, which this pin documents.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential python3 git make gcc-12
 
       - name: Cache the built POORIA toolchain
         id: por-cache
@@ -42,8 +45,10 @@ jobs:
           restore-keys: |
             pooria-${{ runner.os }}-${{ hashFiles('tooling/fetch-pooria.mjs') }}-
 
-      - name: Pin the toolchain to the commit this repository was verified against
-        run: echo "POORIA_REF=$(node -p "require('./vendor/pooria/SOURCE.json').commit")" >> "$GITHUB_ENV"
+      - name: Pin the toolchain to the commit and compiler this repository was verified against
+        run: |
+          echo "POORIA_REF=$(node -p "require('./vendor/pooria/SOURCE.json').commit")" >> "$GITHUB_ENV"
+          echo "POORIA_CC=gcc-12" >> "$GITHUB_ENV"
 
       - name: Build the POORIA toolchain
         run: npm run bootstrap:por

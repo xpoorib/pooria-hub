@@ -20,6 +20,10 @@ const binary = path.join(vendor, 'pooria', 'por');
 const repo = process.env.POORIA_REPO ?? 'https://github.com/xpoorib/pooria-language.git';
 const ref = process.env.POORIA_REF ?? 'main';
 const isSha = /^[0-9a-f]{7,40}$/i.test(ref);
+// The upstream code is only known-good with GCC <= 14; GCC 15 (the default on
+// Ubuntu 24.04 runners) produces binaries that crash on some programs. Callers
+// can pin a compiler with POORIA_CC (CI uses gcc-12).
+const cc = process.env.POORIA_CC ?? '';
 
 function run(command, args, cwd) {
   return execFileSync(command, args, { cwd, stdio: 'inherit' });
@@ -53,8 +57,12 @@ if (!external) {
 
 const porInSource = path.join(sourceDir, 'por');
 if (!fs.existsSync(porInSource)) {
-  console.log('[por] building the toolchain (make) — this takes about 10 seconds');
-  run('make', [], sourceDir);
+  console.log(`[por] building the toolchain (make${cc ? ` CC=${cc}` : ''}) — this takes about 10 seconds`);
+  execFileSync('make', [], {
+    cwd: sourceDir,
+    stdio: 'inherit',
+    env: cc ? { ...process.env, CC: cc } : process.env,
+  });
 } else {
   console.log('[por] toolchain already built');
 }
