@@ -26,7 +26,7 @@ npm run test:integration   # needs vendor/pooria/por
 ## Ground rules
 
 - **Do not invent POORIA syntax.** Check `vendor/pooria-language/docs`,
-  `lib/*.por` and the actual binary. New samples must pass `verify:content`.
+  `lib/*.pooria` and the actual binary. New samples must pass `verify:content`.
 - **Do not fake data.** No invented download counts, users, stars, releases or
   test results. If a number is displayed it must be computed or measured.
 - **Do not execute untrusted code in-process.** Playground changes must keep the
@@ -44,7 +44,7 @@ npm run test:integration   # needs vendor/pooria/por
   `summary`). Use ```` ```pooria ```` fences only for code you expect to run.
 - Lessons: `content/lessons/*.json`; the `solution` must produce exactly
   `expectedOutput`, and quiz `answer` indexes are graded server-side.
-- Examples: `content/examples/*.por` plus an entry in `index.json` with the
+- Examples: `content/examples/*.pooria` plus an entry in `index.json` with the
   expected output.
 - Ecosystem entries: `content/ecosystem.json`; `available` requires an `evidence`
   string naming the command or test that proves it.

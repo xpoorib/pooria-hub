@@ -8,7 +8,7 @@ proposal.
 
 ## 1. PooriaDB: secondary indexes
 
-**Observed.** `lib/DB.por` exposes `open/close/put/get/delete/keys/begin/commit/
+**Observed.** `lib/DB.pooria` exposes `open/close/put/get/delete/keys/begin/commit/
 rollback/integrity`. Values are keyed by `Text` bucket hashing; there is no way to
 enumerate records matching a predicate other than scanning every key.
 
@@ -74,7 +74,7 @@ that runs `por init` then `por check` on the generated project.
 
 ## 6. `por build` argument handling
 
-**Observed.** `por build src/main.por out.pbc` ignores the second argument and
+**Observed.** `por build src/main.pooria out.pbc` ignores the second argument and
 writes `src/main.pbc`; the CLI prints `wrote <path>`.
 
 **Proposal.** Either accept an output path or reject extra arguments with a usage

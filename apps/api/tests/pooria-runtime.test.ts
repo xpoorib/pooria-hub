@@ -29,39 +29,39 @@ function write(name: string, source: string): string {
 
 describe.skipIf(!hasPor)('POORIA toolchain contract', () => {
   it('runs a program from a file and exits 0', () => {
-    const file = write('hello.por', 'print("runtime contract").\n');
+    const file = write('hello.pooria', 'print("runtime contract").\n');
     const stdout = execFileSync(por, ['run', file], { encoding: 'utf8', cwd: tmp });
     expect(stdout).toBe('runtime contract\n');
   });
 
   it('resolves a quoted local module relative to the importing file', () => {
-    write('mod/helpers.por', 'function greeting() as Text\n  return "hi from helpers".\nend\n');
-    const main = write('mod/main.por', 'use "helpers".\nprint(helpers.greeting()).\n');
+    write('mod/helpers.pooria', 'function greeting() as Text\n  return "hi from helpers".\nend\n');
+    const main = write('mod/main.pooria', 'use "helpers".\nprint(helpers.greeting()).\n');
     const stdout = execFileSync(por, ['run', main], { encoding: 'utf8', cwd: tmp });
     expect(stdout).toBe('hi from helpers\n');
   });
 
   it('rejects cyclic imports with a diagnostic instead of looping', () => {
-    write('cycle/a.por', 'use "b".\nprint("a").\n');
-    const b = write('cycle/b.por', 'use "a".\nprint("b").\n');
+    write('cycle/a.pooria', 'use "b".\nprint("a").\n');
+    const b = write('cycle/b.pooria', 'use "a".\nprint("b").\n');
     const result = spawnSync(por, ['check', b], { encoding: 'utf8', cwd: tmp, timeout: 10_000 });
     expect(result.status).not.toBe(0);
     expect(`${result.stdout}${result.stderr}`).toMatch(/cyclic import/);
   });
 
   it('compiles to bytecode that runs identically to the source', () => {
-    const source = write('build/main.por', 'let total be 0.\nfor i from 1 to 5 do\n  set total to total + i.\nend\nprint(to_text(total)).\n');
+    const source = write('build/main.pooria', 'let total be 0.\nfor i from 1 to 5 do\n  set total to total + i.\nend\nprint(to_text(total)).\n');
     execFileSync(por, ['build', source], { encoding: 'utf8', cwd: tmp });
-    const bytecode = source.replace(/\.por$/, '.pbc');
+    const bytecode = source.replace(/\.pooria$/, '.pbc');
     expect(fs.existsSync(bytecode)).toBe(true);
     expect(execFileSync(por, ['run', bytecode], { encoding: 'utf8', cwd: tmp })).toBe('15\n');
   });
 
   it('reports a compile error with file, line and column', () => {
-    const file = write('broken.por', 'print(unknown_name).\n');
+    const file = write('broken.pooria', 'print(unknown_name).\n');
     const result = spawnSync(por, ['check', file], { encoding: 'utf8', cwd: tmp });
     expect(result.status).not.toBe(0);
-    expect(`${result.stdout}${result.stderr}`).toMatch(/broken\.por:1:\d+: error: undefined name 'unknown_name'/);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/broken\.pooria:1:\d+: error: undefined name 'unknown_name'/);
   });
 
   it('validates a package directory the way `por validate` does', () => {

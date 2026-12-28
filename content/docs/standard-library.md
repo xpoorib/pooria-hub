@@ -6,7 +6,7 @@ order: 9
 summary: The fifteen modules that ship inside the compiler, with real signatures.
 ---
 
-All modules are embedded in `por` at build time from `lib/*.por`.
+All modules are embedded in `por` at build time from `lib/*.pooria`.
 
 ## Strings
 

@@ -58,7 +58,7 @@ describe('admission control', () => {
   });
 
   it('parses compiler diagnostics', () => {
-    const diagnostics = parseDiagnostics("/tmp/main.por:3:5: error: undefined name 'x'\nerror: second problem");
+    const diagnostics = parseDiagnostics("/tmp/main.pooria:3:5: error: undefined name 'x'\nerror: second problem");
     expect(diagnostics[0]).toMatchObject({ line: 3, column: 5, severity: 'error' });
     expect(diagnostics[1]?.message).toBe('second problem');
   });

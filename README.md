@@ -95,7 +95,7 @@ responsive from 360 px, keyboard accessible, English + Persian with RTL.
 ```
 apps/api       Fastify 5 + TypeScript API, registry, playground runner, services
 apps/web       React 19 + Vite + Tailwind 4 SPA (Monaco lazily loaded)
-content        docs/*.md, lessons/*.json, examples/*.por, ecosystem.json (source of truth)
+content        docs/*.md, lessons/*.json, examples/*.pooria, ecosystem.json (source of truth)
 tooling        fetch-pooria.mjs (toolchain), verify-content.mjs, e2e.mjs
 tests/         integration shell suites (real `por` against a live instance)
 data/          runtime state: hub.db, mirrored packages (git-ignored)

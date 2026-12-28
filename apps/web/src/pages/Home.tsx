@@ -9,8 +9,8 @@ git clone https://github.com/xpoorib/pooria-language
 cd pooria-language && make
 
 # run a program
-echo 'print("Hello, POORIA!").' > hello.por
-./por run hello.por`;
+echo 'print("Hello, POORIA!").' > hello.pooria
+./por run hello.pooria`;
 
 const HELLO = `print("Hello, POORIA!").
 
@@ -74,7 +74,7 @@ export default function Home() {
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
             <span>
-              <code className="code-inline">por run hello.por</code> compiles to verified bytecode
+              <code className="code-inline">por run hello.pooria</code> compiles to verified bytecode
             </span>
             <span>one implicit conversion: Int → Num</span>
             <span>15 stdlib modules</span>
@@ -89,7 +89,7 @@ export default function Home() {
           </div>
           <CodeBlock code={HELLO} />
           <pre className="mt-2 rounded-lg border border-border bg-surface px-4 py-3 font-mono text-[13px] text-muted">
-{`$ por run hello.por
+{`$ por run hello.pooria
 Hello, POORIA!
 sum 1..10 = 55`}
           </pre>

@@ -2,7 +2,7 @@
  * Database schema and migrations.
  *
  * Storage choice: `node:sqlite` (SQLite) behind a small adapter. The POORIA
- * native store (PooriaDB, `lib/DB.por`) was evaluated and rejected for the
+ * native store (PooriaDB, `lib/DB.pooria`) was evaluated and rejected for the
  * platform database because it has no queries, no secondary indexes and
  * permits only one writer per process — see docs/POORIA_CAPABILITIES.md.
  * The adapter boundary keeps a future PooriaDB backend feasible.

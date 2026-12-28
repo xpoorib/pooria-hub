@@ -155,14 +155,14 @@ export class PlaygroundRunner {
     if (!this.cfg.playground.enabled) return false;
     if (this.cfg.playground.isolation === 'disabled') return false;
     if (this.cfg.playground.isolation === 'docker') return true;
-    return Boolean(this.cfg.porBinary);
+    return Boolean(this.cfg.pooriaBinary);
   }
 
   describe(): { enabled: boolean; isolation: string; runtime: string | null; limits: Record<string, unknown> } {
     return {
       enabled: this.enabled,
       isolation: this.cfg.playground.isolation,
-      runtime: this.cfg.porBinary,
+      runtime: this.cfg.pooriaBinary,
       limits: {
         timeoutMs: this.cfg.playground.timeoutMs,
         memoryMb: this.cfg.playground.memoryMb,
@@ -216,7 +216,7 @@ export class PlaygroundRunner {
     const dir = path.join(workRoot, randomUUID());
     try {
       await fsp.mkdir(dir, { recursive: true, mode: 0o700 });
-      const file = path.join(dir, 'main.por');
+      const file = path.join(dir, 'main.pooria');
       await fsp.writeFile(file, source, { mode: 0o600 });
       if (this.cfg.playground.isolation === 'docker') return await this.runDocker(dir, started);
       return await this.runSubprocess(dir, started);
@@ -270,13 +270,13 @@ export class PlaygroundRunner {
       '--user', '65534:65534',
       '-v', `${dir}:/work:ro`,
       this.cfg.playground.dockerImage,
-      'run', '/work/main.por',
+      'run', '/work/main.pooria',
     ];
     return this.spawnAndCollect('docker', args, dir, started, { limitOverride: maxOutputBytes, cpuSeconds, timeoutMs });
   }
 
   private runSubprocess(dir: string, started: number): Promise<RunResult> {
-    const por = this.cfg.porBinary;
+    const por = this.cfg.pooriaBinary;
     if (!por) {
       return Promise.resolve(this.blocked(started, 'The POORIA toolchain (`por`) is not installed on this host.'));
     }
@@ -290,7 +290,7 @@ export class PlaygroundRunner {
       '--core=0',
       por,
       'run',
-      'main.por',
+      'main.pooria',
     ];
     return this.spawnAndCollect('prlimit', args, dir, started, { limitOverride: maxOutputBytes, cpuSeconds, timeoutMs });
   }

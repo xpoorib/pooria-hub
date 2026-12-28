@@ -120,7 +120,7 @@ export default function Playground() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'main.por';
+    anchor.download = 'main.pooria';
     anchor.click();
     URL.revokeObjectURL(url);
   };

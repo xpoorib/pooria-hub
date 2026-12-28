@@ -15,7 +15,7 @@ loader.config({ monaco });
 
 export const POORIA_LANGUAGE = 'pooria';
 
-monaco.languages.register({ id: POORIA_LANGUAGE, extensions: ['.por', '.pooria'], aliases: ['POORIA', 'pooria'] });
+monaco.languages.register({ id: POORIA_LANGUAGE, extensions: ['.pooria', '.pooria'], aliases: ['POORIA', 'pooria'] });
 
 monaco.languages.setLanguageConfiguration(POORIA_LANGUAGE, {
   comments: { lineComment: '#' },

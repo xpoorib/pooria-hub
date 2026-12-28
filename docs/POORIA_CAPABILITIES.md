@@ -13,12 +13,12 @@ the built `por` binary. Nothing is inferred from the upstream README alone.
 | `.`-terminated statements, `#` comments | available | every sample in `content/` parses |
 | `let`/`set … to`, `if/then/else/end`, `while`, `for … in`, `for i from a to b` | available | executed in lessons `variables-and-types`, `conditionals`, `loops` |
 | Functions with typed parameters, `return`, anonymous functions | available | lessons `functions`, docs `functions.md` (executed) |
-| Records (`type Point { x as Int, y as Int }`, `Point { x: 1, y: 2 }`, field mutation) | available | `content/examples/records.por` executed |
-| Errors as values (`raise`, `attempt … rescue e as Error`) | available | `content/examples/errors.por` executed |
+| Records (`type Point { x as Int, y as Int }`, `Point { x: 1, y: 2 }`, field mutation) | available | `content/examples/records.pooria` executed |
+| Errors as values (`raise`, `attempt … rescue e as Error`) | available | `content/examples/errors.pooria` executed |
 | Static typing (Int, Num, Bool, Text, List, Map, Func, Any, Error, Void, Nil) | available | compile errors include file:line:column |
 | Local modules (`use "helpers".`), cycle detection | available | `apps/api/tests/pooria-runtime.test.ts` asserts both |
 | 15 stdlib modules (IO, Files, Strings, Collections, Conversion, Math, Time, JSON, Binary, Encoding, Net, HTTP, Web, API, DB) | available (compile) | imports compile; runtime availability is sandbox-dependent by design |
-| Bytecode build (`por build file.por` → `file.pbc`) | available | runtime contract test compiles and runs the result |
+| Bytecode build (`por build file.pooria` → `file.pbc`) | available | runtime contract test compiles and runs the result |
 | Package manager (`init/install/remove/update/list/verify/publish/validate/search/info`) | available | used end-to-end by `tests/integration/registry-por.sh` |
 | `.ppkg` format: stored-only ZIP, limits, path/CRC/encryption checks | available | reimplemented in `apps/api/src/lib/zip.ts`, cross-checked by the integration script |
 | Registry documents (`index.json`, `package.json`, `versions.json`, releases) | available | served byte-compatibly; the real client installs from them |
@@ -30,7 +30,7 @@ Known upstream quirks found while testing (not worked around silently):
    does not compile until that line is replaced. Tracked in
    [`UPSTREAM_PROPOSALS.md`](UPSTREAM_PROPOSALS.md) proposal 5.
 2. `por build <path>` writes the bytecode next to the source with the extension
-   replaced (`.por` → `.pbc`), and accepts only one positional argument; a second
+   replaced (`.pooria` → `.pbc`), and accepts only one positional argument; a second
    argument is silently ignored by the CLI.
 3. Blocks (`if`, `while`, `for`, `function`, `type`) close with `end` — no full
    stop — while statements inside them end with `.`. The docs now show this

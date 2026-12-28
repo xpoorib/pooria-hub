@@ -195,7 +195,7 @@ Ask questions in **Questions**, report defects in **Bugs**, and propose language
       db,
       moderator.user,
       {
-        title: 'How do I import a local .por file instead of a stdlib module?',
+        title: 'How do I import a local .pooria file instead of a stdlib module?',
         category: 'questions',
         tags: ['modules', 'getting-started'],
         body: `I see \`use Math.\` for the standard library. How do I import my own file?

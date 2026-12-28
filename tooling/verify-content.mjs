@@ -30,7 +30,7 @@ const DOC_COMPILE_ONLY_MARKERS = [
 
 async function checkProgram(source) {
   const dir = await fs.mkdtemp(path.join('/tmp', 'pooria-check-'));
-  const file = path.join(dir, 'main.por');
+  const file = path.join(dir, 'main.pooria');
   try {
     await fs.writeFile(file, source);
     await execFileAsync(POR, ['check', file], { timeout: 20_000, cwd: dir });
@@ -54,7 +54,7 @@ async function checkProgram(source) {
 
 async function runProgram(source) {
   const dir = await fs.mkdtemp(path.join('/tmp', 'pooria-verify-'));
-  const file = path.join(dir, 'main.por');
+  const file = path.join(dir, 'main.pooria');
   try {
     await fs.writeFile(file, source);
     const { stdout } = await execFileAsync(POR, ['run', file], { timeout: 20_000, cwd: dir });

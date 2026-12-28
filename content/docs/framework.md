@@ -72,4 +72,4 @@ match beats a path-only match, and a path match with the wrong method returns
 
 No TLS, no HTTP/2, no keep-alive tuning, no authentication layer, single-threaded
 accept loop. It is a development-grade server — which is why POORIA Hub's own API
-is a documented TypeScript compatibility layer instead of a `Web.por` service.
+is a documented TypeScript compatibility layer instead of a `Web.pooria` service.

@@ -5,7 +5,7 @@
 #   docker run --rm --network none --read-only --tmpfs /tmp \
 #     --memory 256m --cpus 0.5 --pids-limit 64 \
 #     --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 \
-#     -v <job-dir>:/work:ro pooria/pooria-sandbox:0.1.0 run /work/main.por
+#     -v <job-dir>:/work:ro pooria/pooria-sandbox:0.1.0 run /work/main.pooria
 #
 # Build: docker build -f Dockerfile.sandbox -t pooria/pooria-sandbox:0.1.0 .
 

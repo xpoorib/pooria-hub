@@ -23,7 +23,7 @@ dependency order, the first time it is imported. Module members are reached with
 ## Local file modules
 
 ```pooria no-check
-# helpers.por sits next to main.por:
+# helpers.pooria sits next to main.pooria:
 #   function greeting() as Text
 #     return "hello from a local module".
 #   end.

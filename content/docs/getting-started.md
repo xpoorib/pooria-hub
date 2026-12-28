@@ -32,9 +32,9 @@ make test            # unit + integration + package + examples + spec suites
 manager. There is no second runtime.
 
 ```sh
-por run   hello.por     # compile and execute
-por check hello.por     # parse, analyse and verify without running
-por build hello.por     # emit a verified .pbc bytecode image
+por run   hello.pooria     # compile and execute
+por check hello.pooria     # parse, analyse and verify without running
+por build hello.pooria     # emit a verified .pbc bytecode image
 por repl                # interactive REPL
 por version             # pooria 0.1.0
 ```
