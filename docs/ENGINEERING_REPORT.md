@@ -91,7 +91,7 @@ the invalid `por init` template and the missing upstream licence.
 | GitHub OAuth | implemented, **unverified against live GitHub** (no outbound network here) | 501 when unconfigured; state cookie validated in code + tests for failure path |
 | Showcase / ecosystem | done | API + UI, statuses from `content/ecosystem.json` |
 | English + Persian RTL | done | i18n dictionaries, `dir` switching |
-| Docker / compose / CI | written, **image not built in this sandbox** (no Docker daemon) | Dockerfile stages reviewed; CI runs build+push |
+| Docker / compose / CI | image builds in CI, **not built locally** (no Docker daemon) | `docker image builds` job green on PR #12; compose file reviewed |
 
 ## 6a. Post-delivery regression audit
 
@@ -201,6 +201,14 @@ the next run of this workflow is expected to reach the test steps. The audit
 could not re-trigger that run from here without pushing to `main`, which this
 session must not do.
 
+The follow-up pull request (#12, head `366173a`) then ran the whole workflow from
+a clean branch and both jobs passed: `typecheck · test · content · e2e`
+(including the toolchain build at the pinned commit, 100 unit/integration tests,
+38 content programs, 38 e2e journeys and the real `por install`) and
+`docker image builds` (the production image, which previously failed in
+`npm run build`). The only annotation is GitHub's notice that `actions/*@v4` are
+being migrated from Node 20 to Node 24.
+
 ## 8. Security report
 
 Implemented: scrypt (N=32768, r=8, p=1) with per-user salts and constant-time
@@ -231,7 +239,8 @@ daemon was available.
 - Pull request #1 was merged by the repository owner, after which `main` was
   rewritten to a single squashed commit (`0bf6b96`); PR #1's original merge
   commit is no longer in `main`'s history. This branch carries the audit fixes on
-  top of `0bf6b96` and opens a fresh pull request; it is **not merged** by this
+  top of `0bf6b96` in five scoped commits and opens
+  <https://github.com/xpoorib/pooria-hub/pull/12>; it is **not merged** by this
   session (the author does not merge their own PR).
 - The requested branch name `feature/pooria-hub-initial-release` could not be used:
   this session is bound to `arena/e59936cc-pooria-hub` by the workspace and must
