@@ -13,11 +13,11 @@ export const healthRoutes: FastifyPluginAsync = async (app) => {
     } catch {
       dbOk = false;
     }
-    const porInstalled = Boolean(app.config.pooriaBinary && (app.config.pooriaBinary === 'por' || fs.existsSync(app.config.pooriaBinary)));
+    const porInstalled = Boolean(app.config.porBinary && (app.config.porBinary === 'por' || fs.existsSync(app.config.porBinary)));
     let porVersion: string | null = null;
     if (porInstalled) {
       try {
-        const { stdout } = await execFileAsync(app.config.pooriaBinary === 'por' ? 'por' : app.config.pooriaBinary!, ['version'], {
+        const { stdout } = await execFileAsync(app.config.porBinary === 'por' ? 'por' : app.config.porBinary!, ['version'], {
           timeout: 3000,
         });
         porVersion = stdout.trim();

@@ -18,11 +18,11 @@ process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
 try {
   cleanupPlaygroundDirs(app.config);
-  await app.listen({ host: app.config.host, port: app.config.pooriat });
+  await app.listen({ host: app.config.host, port: app.config.port });
   app.log.info(
     {
       isolation: app.config.playground.isolation,
-      por: app.config.pooriaBinary,
+      por: app.config.porBinary,
       dataDir: app.config.dataDir,
     },
     'POORIA Hub API ready',

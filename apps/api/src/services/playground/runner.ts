@@ -155,14 +155,14 @@ export class PlaygroundRunner {
     if (!this.cfg.playground.enabled) return false;
     if (this.cfg.playground.isolation === 'disabled') return false;
     if (this.cfg.playground.isolation === 'docker') return true;
-    return Boolean(this.cfg.pooriaBinary);
+    return Boolean(this.cfg.porBinary);
   }
 
   describe(): { enabled: boolean; isolation: string; runtime: string | null; limits: Record<string, unknown> } {
     return {
       enabled: this.enabled,
       isolation: this.cfg.playground.isolation,
-      runtime: this.cfg.pooriaBinary,
+      runtime: this.cfg.porBinary,
       limits: {
         timeoutMs: this.cfg.playground.timeoutMs,
         memoryMb: this.cfg.playground.memoryMb,
@@ -276,7 +276,7 @@ export class PlaygroundRunner {
   }
 
   private runSubprocess(dir: string, started: number): Promise<RunResult> {
-    const por = this.cfg.pooriaBinary;
+    const por = this.cfg.porBinary;
     if (!por) {
       return Promise.resolve(this.blocked(started, 'The POORIA toolchain (`por`) is not installed on this host.'));
     }

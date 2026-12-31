@@ -44,12 +44,12 @@ export function loadLessonFiles(repoRoot: string): LessonFile[] {
 }
 
 export function runPooriaSource(cfg: Config, source: string): string {
-  if (!cfg.pooriaBinary) throw new Error('POORIA toolchain is not available');
+  if (!cfg.porBinary) throw new Error('POORIA toolchain is not available');
   const dir = fs.mkdtempSync('/tmp/pooria-lesson-');
   const file = path.join(dir, 'main.pooria');
   try {
     fs.writeFileSync(file, source);
-    return execFileSync(cfg.pooriaBinary, ['run', file], { encoding: 'utf8', timeout: 20_000, cwd: dir });
+    return execFileSync(cfg.porBinary, ['run', file], { encoding: 'utf8', timeout: 20_000, cwd: dir });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -69,7 +69,7 @@ export function upsertLessons(
   let verified = 0;
   for (const lesson of lessons) {
     if (options.verify) {
-      if (!cfg.pooriaBinary) throw new Error('Cannot verify lessons without the POORIA toolchain');
+      if (!cfg.porBinary) throw new Error('Cannot verify lessons without the POORIA toolchain');
       const output = runPooriaSource(cfg, lesson.solution);
       if (output.replace(/\s+$/, '') !== String(lesson.expectedOutput ?? '').replace(/\s+$/, '')) {
         throw new Error(
