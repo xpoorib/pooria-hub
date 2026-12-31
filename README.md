@@ -25,7 +25,7 @@ repository, and every one of them can be reproduced.
 
 | Evidence | Command | Result |
 |---|---|---|
-| API + service tests | `npm test` | **81 passing** in 6 files |
+| API + service tests | `npm test` | **100 passing** in 8 files |
 | End-to-end HTTP journeys against a production build | `npm run test:e2e` | **38 checks passing** |
 | POORIA programs in examples, lessons and docs | `npm run verify:content` | **38 checked** (34 executed, 4 compile-only, 1 illustrative) |
 | Real `por` client installing from this registry | `npm run test:integration` | `por install framework` → `por verify` → checksum pinned in `pooria.lock` |

@@ -1,8 +1,8 @@
 # Upstream proposals (not applied)
 
 Per the delivery constraints, the language repository
-(<https://github.com/xpoorib/pooria-language>, built at commit
-`b52ee81`) was **not modified**. The issues below were found while building the
+(<https://github.com/xpoorib/pooria-language>, assessed at commit `b52ee81`,
+re-pinned to `c346c1c` while auditing this delivery) was **not modified**. The issues below were found while building the
 Hub and are recorded for the maintainers; each includes the evidence and a minimal
 proposal.
 
@@ -90,7 +90,21 @@ session/auth primitives.
 deployment), an accept backlog and a per-connection timeout. Until then the Hub
 documents `Web` as development-grade and keeps its HTTP tier in TypeScript.
 
-## 8. Diagnostics format stability
+## 8. `por validate` does not check the manifest entry point
+
+**Observed.** A package whose `pooria.json` declares `"main": "src/typo.pooria"`
+but ships no such file passes `por validate` (`ok ./pooria.json`). The failure
+only appears later, when a consumer imports the package and gets
+`cannot load module "<name>"`.
+
+**Impact.** The Hub now rejects such archives at publish time (defect #25 in
+`docs/ENGINEERING_REPORT.md`), but a client-side check would catch the mistake
+before an upload ever happens.
+
+**Proposal.** When `main` is declared, verify the file exists inside the package
+directory and report `main: entry point not found` with the resolved path.
+
+## 9. Diagnostics format stability
 
 **Observed.** Compiler errors use `path:line:column: error: message`; runtime
 errors print a bare message on stderr with no location. The Hub parses both

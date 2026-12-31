@@ -39,7 +39,9 @@ por install framework --registry https://hub.example.com/registry
 
 `sha256` is 64 lowercase hex characters, `url` is absolute and `version` is valid
 semver — the three fields the client enforces. Yanked versions stay listed with
-`"yanked": true` so the resolver skips them without hiding history.
+`"yanked": true` so the resolver skips them without hiding history: `latest`,
+dependency ranges and `por install name` never select a yanked version, while an
+explicit `name@version` download keeps working for reproducible builds.
 
 ## Publishing flow
 

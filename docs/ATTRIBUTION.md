@@ -3,7 +3,7 @@
 ## POORIA language project
 
 - Repository: <https://github.com/xpoorib/pooria-language>
-- Built commit: `b52ee819d0db11346a1edef8ec707cb721896152` (`pooria 0.1.0`)
+- Built commit: `c346c1c121d65733a61b16bea3baedefc8c06f7f` (`pooria 0.1.0`)
 - Use: the `por` binary executes POORIA code (playground, lesson grading, content
   verification) and its registry/archive formats define the `/registry` contract.
 

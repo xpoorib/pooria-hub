@@ -6,6 +6,36 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Renamed-file regression** introduced when `.por` files became `.pooria`:
+  `config.porBinary` had been rewritten to `pooriaBinary` in four modules and
+  `config.port` to `pooriat`, so `tsc`, the production build and the Docker image
+  all failed. Monaco's extension list had also lost `.por`, and one docs page
+  pointed at a `lib/*.pooria` path that does not exist upstream.
+- **Search** now builds FTS5 queries from quoted prefix terms instead of stripping
+  `-`, so kebab-case package names are findable and multi-word queries split
+  correctly; punctuation-only queries return no rows instead of the whole
+  registry. `LIKE` searches (lessons, projects) escape `%`, `_` and `\`.
+- **Publish** rejects an archive whose explicitly declared `main` file is missing
+  from the archive.
+- **Owners**: removing a user who is not a maintainer returns 404 instead of
+  succeeding silently.
+- **Toolchain pin**: the committed revision predated quoted local modules, so
+  three runtime-contract tests failed against it; the pin now points at
+  `c346c1c`, `bootstrap:por` re-syncs a cached checkout and rebuilds when the
+  revision changes, and the Docker image builds the pinned revision instead of
+  `main`.
+- **CI**: the toolchain cache key no longer contains the run id (it could never be
+  restored), and the workflow declares `permissions: contents: read`.
+
+### Added
+
+- Regression suites `search-and-validation.test.ts` (12 tests) and `fts.test.ts`
+  (7 tests), covering hyphenated and hostile queries, deprecation visibility,
+  wildcard escaping, publish entry-point validation, yank semantics and owner
+  removal.
+
 ## [0.1.0] — 2026-12-20
 
 First delivery of the platform. Everything below is covered by the test suite or

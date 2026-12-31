@@ -42,7 +42,9 @@ Rules enforced by both `por` and this registry:
 - `name`: lowercase letters, digits, `.`, `_`, `-`; must start and end with a
   letter or digit; at most 64 characters; no `..` or `__`.
 - `version`: `MAJOR.MINOR.PATCH` (no prerelease in a published manifest).
-- `main`: a relative path inside the package.
+- `main`: a relative path inside the package. When a manifest declares `main`
+  explicitly, the archive must contain that file — the registry rejects uploads
+  whose entry point is missing instead of letting consumers hit the error later.
 - `pooria`: a valid range.
 - `dependencies`: package name → range.
 

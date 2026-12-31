@@ -1,15 +1,16 @@
 # Engineering report — POORIA Hub 0.1.0
 
-Delivery date: 2026-12-20. Branch: `arena/e59936cc-pooria-hub` (see §8).
+Delivery date: 2026-12-20. Branch: `arena/e59936cc-pooria-hub` (see §9).
 Toolchain: POORIA `pooria 0.1.0` built from upstream commit
-`b52ee819d0db11346a1edef8ec707cb721896152`.
+`c346c1c121d65733a61b16bea3baedefc8c06f7f` (the pin this branch settles on — see
+§6a for why the previous pin could not pass the shipped tests).
 
 ## 1. Executive summary
 
 The platform is built, integrated, tested and documented. Every claim in the
 product is backed by an executable check:
 
-- **81** automated tests across 6 files (`npm test`).
+- **100** automated tests across 8 files (`npm test`).
 - **38** end-to-end HTTP journeys against a seeded, production-mode server,
   including a real `por install` (`npm run test:e2e`).
 - **38** POORIA programs in docs/lessons/examples checked on the real runtime —
@@ -21,6 +22,9 @@ product is backed by an executable check:
   undocumented.
 - `tsc --noEmit` clean in both apps; web bundle builds with Monaco page-scoped
   (241 kB entry, 75 kB gzip; no Monaco preload on first paint).
+- A follow-up audit of the merged tree (§6a) fixed twelve further defects, including
+  three that made `main` unable to compile and one that would have shipped the
+  wrong toolchain into the Docker image.
 
 Where POORIA's own components could not serve the platform, the limitation is
 documented and separated rather than hidden: POORIA code always runs on `por`;
@@ -89,6 +93,42 @@ the invalid `por init` template and the missing upstream licence.
 | English + Persian RTL | done | i18n dictionaries, `dir` switching |
 | Docker / compose / CI | written, **image not built in this sandbox** (no Docker daemon) | Dockerfile stages reviewed; CI runs build+push |
 
+## 6a. Post-delivery regression audit
+
+The delivery was merged and then rewritten on `main` as a single squashed commit
+(`0bf6b96 Rename .por format files to .pooria`) by a scripted rename of the file
+extension. That sweep was mechanical and broke code, and the CI run it produced
+was never reviewed. This branch re-audits the tree, fixes what the rename broke,
+and fixes defects found while exercising the running platform.
+
+| # | Defect | Impact | Fix | Guard |
+|---|---|---|---|---|
+| 15 | Rename rewrote `config.porBinary` to `config.pooriaBinary` in `health.ts`, `server.ts`, `lessons.ts`, `playground/runner.ts` | 14 TypeScript errors; `npm run build`, `npm run typecheck` and the Docker image all failed | restore `config.porBinary` (the property name is part of the config contract) | `tsc` in CI; typecheck is the first CI step |
+| 16 | Same sweep produced `app.config.pooriat` in `server.ts` | the API could not listen at all (`port` was lost) | `app.config.port` | health test boots the server; e2e binds real ports |
+| 17 | Monaco registered `extensions: ['.pooria', '.pooria']` | `.por` files lost highlighting, duplicate entry | `['.pooria', '.por']` | web build + manual editor check |
+| 18 | `content/docs/standard-library.md` pointed at `lib/*.pooria` | docs described a path that does not exist upstream (`lib/*.por`) | corrected the link | `verify:content` walks the doc tree |
+| 19 | Committed toolchain pin (`b52ee81`) predates quoted local modules | `pooria-runtime.test.ts` fails 3/6 against the committed pin: module resolution and cycle diagnostics absent | pin bumped to `c346c1c` (the revision the tests and content were verified against) | `npm test` now runs against the committed pin |
+| 20 | `tooling/fetch-pooria.mjs` reused any existing checkout | with a restored CI cache, CI built the old revision while `SOURCE.json` claimed the new one | checkout is synced to the requested ref; `BUILD.json` records the built commit and forces a rebuild when it changes | cache restore + pin bump exercise both paths |
+| 21 | CI cache key contained `${{ github.run_id }}` | a per-run key can never be restored, so the toolchain was rebuilt every run and `restore-keys` could serve a stale checkout | key is derived from the pinned `SOURCE.json`; stale checkouts are re-synced (see #20) | workflow review; `permissions: contents: read` added for least privilege |
+| 22 | Docker toolchain stage built `main` instead of the pin | the image could ship a different `por` than the repository was verified against | `POORIA_REF` is read from `SOURCE.json` inside the image build | Dockerfile review; CI `docker image builds` job |
+| 23 | FTS search stripped `-` from queries (`audit-pkg` → `auditpkg`) and split on the literal text `\\s+` | kebab-case package names — the registry's own naming convention — were unfindable via `/packages?q=`; multi-word search was broken | one shared `ftsMatchExpression()` turns input into quoted prefix terms; punctuation-only queries return no rows instead of the whole registry | `search-and-validation.test.ts` |
+| 24 | `globalSearch` used raw `LIKE '%query%'` for lessons; projects did the same | `%` matched everything, `_` matched any character (over-match, confusing results) | `likeContains()` escapes `%`, `_`, `\` with `ESCAPE` | wildcard regression tests |
+| 25 | Publish accepted archives whose manifest `main` was absent | package installed cleanly, then failed in the consumer's compiler with a bare "cannot load module" | reject at publish when an explicitly declared entry point is missing | publish test |
+| 26 | `DELETE /packages/:name/owners/:user` returned 200 for a user who was never a maintainer | silent no-op looked like success | 404 unless a maintainer row exists | ownership test |
+
+Deliberate behaviour that the audit confirmed and documented rather than changed:
+
+- **Yanked versions stay downloadable by explicit version.** `latest`, dependency
+  ranges and the registry index skip yanked versions; `name@version` remains
+  fetchable so existing lockfiles keep working. This mirrors Cargo and is now
+  stated in `content/docs/registry.md`.
+- **Deprecated packages are hidden from `/packages` by default**, but
+  `includeDeprecated=true` returns them and global search always includes them,
+  flagged, so migration notes stay reachable.
+- **Explicit `main` only**: a manifest that omits `main` falls back to
+  `src/main.pooria`, and the archive is not forced to contain it — dependency-only
+  packages remain publishable.
+
 ## 6. Defects found and fixed during delivery
 
 | # | Defect | Root cause | Fix | Guard |
@@ -107,6 +147,7 @@ the invalid `por init` template and the missing upstream licence.
 | 12 | No security headers | not implemented | CSP (no `unsafe-eval`), nosniff, DENY, referrer/permissions policies, HSTS | header tests (unit + e2e) |
 | 13 | Docs snippets were skipped silently | skip markers hid whole blocks | `no-run` blocks are compile-checked; `no-check` counted explicitly | `verify:content` output |
 | 14 | CI reported all 38 content samples as failed with empty stderr | the verifier resolved a relative `POR_BIN` against each program's scratch cwd | resolve the binary to an absolute path; failures now report exit status/signal/stderr | CI runs `verify:content` with the relative `POR_BIN` from the workflow env |
+| 15–26 | See §6a (post-delivery regression audit) | | | |
 
 ## 7. Test evidence
 
@@ -118,8 +159,8 @@ $ npm run typecheck
 (no output — apps/api and apps/web clean)
 
 $ npm test
-Test Files  6 passed (6)
-     Tests  81 passed (81)
+Test Files  8 passed (8)
+     Tests 100 passed (100)
 
 $ npm run verify:content
 content verification passed: 38 programs checked on .../vendor/pooria/por
@@ -148,9 +189,17 @@ error envelope.
 Bundle: entry 241 kB (75 kB gzip), react 52 kB (18 kB gzip), Monaco 3.35 MB loaded
 only by the playground/lesson route.
 
-Continuous integration: both jobs are green on the pull request — `typecheck ·
-test · content · e2e` and `docker image builds` (the latter builds the production
-image in CI, which is the only place the Dockerfile was executed).
+Continuous integration: the merge commit's run on `main` (`52348961106`) was
+first parked as `action_required` with zero jobs — GitHub's approval gate for a
+workflow run created by a bot-authored push, not a code problem. Re-running it
+(attempt 2) executed and failed exactly where the rename had broken the tree:
+`typecheck · test · content · e2e` failed on `npm run typecheck` with
+`Property 'pooriaBinary' does not exist on type 'Config'` and
+`Property 'pooriat' does not exist on type 'Config'`, and `docker image builds`
+failed in the image's `npm run build`. Both are fixed on this branch (§6a), so
+the next run of this workflow is expected to reach the test steps. The audit
+could not re-trigger that run from here without pushing to `main`, which this
+session must not do.
 
 ## 8. Security report
 
@@ -176,12 +225,14 @@ daemon was available.
 
 ## 9. Git delivery
 
-- Branch: `arena/e59936cc-pooria-hub`, based on `main` at `c4714d8`.
+- Branch: `arena/e59936cc-pooria-hub`, currently based on `main` at `0bf6b96`.
 - Commits are scoped: toolchain/tooling, API core, registry, playground, docs and
   content, web app, tests, operational files, documentation.
-- Pull request: <https://github.com/xpoorib/pooria-hub/pull/1> against `main`,
-  **not merged** (per the delivery constraints; the author does not merge their
-  own PR). Both CI jobs pass on the head commit.
+- Pull request #1 was merged by the repository owner, after which `main` was
+  rewritten to a single squashed commit (`0bf6b96`); PR #1's original merge
+  commit is no longer in `main`'s history. This branch carries the audit fixes on
+  top of `0bf6b96` and opens a fresh pull request; it is **not merged** by this
+  session (the author does not merge their own PR).
 - The requested branch name `feature/pooria-hub-initial-release` could not be used:
   this session is bound to `arena/e59936cc-pooria-hub` by the workspace and must
   not create or switch branches. All delivery commits live on the session branch
