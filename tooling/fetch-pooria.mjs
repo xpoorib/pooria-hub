@@ -20,9 +20,9 @@ const binary = path.join(vendor, 'pooria', 'por');
 const repo = process.env.POORIA_REPO ?? 'https://github.com/xpoorib/pooria-language.git';
 const ref = process.env.POORIA_REF ?? 'main';
 const isSha = /^[0-9a-f]{7,40}$/i.test(ref);
-// The upstream code is only known-good with GCC <= 14; GCC 15 (the default on
-// Ubuntu 24.04 runners) produces binaries that crash on some programs. Callers
-// can pin a compiler with POORIA_CC (CI uses gcc-12).
+// Some upstream revisions are only known-good with GCC <= 14; callers can pin a
+// compiler with POORIA_CC. The CI workflow deliberately does not pin one (a
+// gcc-12 pin was tried and reverted after it failed to explain a CI failure).
 const cc = process.env.POORIA_CC ?? '';
 
 function run(command, args, cwd) {
@@ -51,12 +51,32 @@ if (!external) {
       run('git', ['clone', '--depth', '1', '--branch', ref, repo, checkout], root);
     }
   } else {
-    console.log('[por] using existing checkout');
+    // A cached checkout (CI restores vendor/pooria-language from the Actions
+    // cache) may point at an older pin. Sync it to the requested ref instead of
+    // silently building the wrong revision while SOURCE.json claims otherwise.
+    const head = execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    let wanted;
+    try {
+      wanted = execFileSync('git', ['-C', checkout, 'rev-parse', ref], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+    } catch {
+      wanted = ref; // Not present locally yet: fetch it below.
+    }
+    if (head === wanted) {
+      console.log(`[por] existing checkout already at ${head}`);
+    } else {
+      console.log(`[por] updating checkout ${head} -> ${wanted}`);
+      run('git', ['fetch', '--depth', '1', 'origin', ref], checkout);
+      run('git', ['checkout', '--quiet', 'FETCH_HEAD'], checkout);
+    }
   }
 }
 
 const porInSource = path.join(sourceDir, 'por');
 const buildFile = path.join(vendor, 'pooria', 'BUILD.json');
+const headSha = execFileSync('git', ['-C', sourceDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 let previousBuild = null;
 try {
   previousBuild = JSON.parse(fs.readFileSync(buildFile, 'utf8'));
@@ -65,12 +85,17 @@ try {
 }
 const wantedCc = cc || 'default';
 const compilerChanged = previousBuild && previousBuild.cc !== wantedCc;
-if (!fs.existsSync(porInSource) || compilerChanged) {
+const revisionChanged = previousBuild && previousBuild.commit !== headSha;
+if (!fs.existsSync(porInSource) || compilerChanged || revisionChanged) {
+  const why = compilerChanged
+    ? ' — compiler changed, rebuilding'
+    : revisionChanged
+      ? ' — checkout changed, rebuilding'
+      : '';
   console.log(
-    `[por] building the toolchain (make${cc ? ` CC=${cc}` : ''})${compilerChanged ? ' — compiler changed, rebuilding' : ''}` +
-      ' — this takes about 10 seconds',
+    `[por] building the toolchain (make${cc ? ` CC=${cc}` : ''})${why} — this takes about 10 seconds`,
   );
-  if (compilerChanged) execFileSync('make', ['clean'], { cwd: sourceDir, stdio: 'inherit' });
+  if (compilerChanged || revisionChanged) execFileSync('make', ['clean'], { cwd: sourceDir, stdio: 'inherit' });
   execFileSync('make', [], {
     cwd: sourceDir,
     stdio: 'inherit',
@@ -88,7 +113,10 @@ console.log(`[por] ready: ${binary} (${version})`);
 
 // Record which compiler produced the binary so a cached checkout built with a
 // different compiler is rebuilt instead of silently reused.
-fs.writeFileSync(buildFile, JSON.stringify({ ref, cc: wantedCc, builtAt: new Date().toISOString() }, null, 2) + '\n');
+fs.writeFileSync(
+  buildFile,
+  JSON.stringify({ ref, commit: headSha, cc: wantedCc, builtAt: new Date().toISOString() }, null, 2) + '\n',
+);
 
 // Persist where the toolchain came from so the API and seed can report it.
 fs.writeFileSync(
