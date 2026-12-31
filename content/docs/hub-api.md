@@ -53,7 +53,7 @@ Base URL: `/api/v1`. The machine-readable description is served at
 
 | method | path | notes |
 |---|---|---|
-| GET | `/packages` | `q`, `category`, `keyword`, `sort`, `page`, `perPage` |
+| GET | `/packages` | `q`, `category`, `keyword`, `sort`, `page`, `perPage`, `includeDeprecated=true` |
 | GET | `/packages/categories` | category counts |
 | GET | `/packages/:name` | detail with versions, README, owners |
 | GET | `/packages/:name/versions` | version history |

@@ -47,7 +47,7 @@ the seed creates one admin and one moderator with random passwords written to
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/packages` | `?q=&category=&sort=recent\|downloads\|name&page=` |
+| GET | `/packages` | `?q=&category=&sort=recent\|downloads\|name&page=&includeDeprecated=true` |
 | GET | `/packages/categories` | categories with real counts |
 | GET | `/packages/{name}` | detail + rendered README + owners + versions |
 | GET | `/packages/{name}/versions` | version history |

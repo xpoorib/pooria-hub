@@ -10,6 +10,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   NODE_OPTIONS: --no-warnings
   POR_BIN: ./vendor/pooria/por
@@ -37,8 +40,10 @@ jobs:
           path: |
             vendor/pooria-language
             vendor/pooria/por
-            vendor/pooria/SOURCE.json
-          key: pooria-${{ runner.os }}-toolchain-${{ github.run_id }}
+            vendor/pooria/BUILD.json
+          # Keyed on the pinned upstream commit, not the run id: a per-run key can
+          # never be restored, which silently rebuilt the toolchain every time.
+          key: pooria-${{ runner.os }}-toolchain-${{ hashFiles('vendor/pooria/SOURCE.json') }}
           restore-keys: |
             pooria-${{ runner.os }}-toolchain-
 

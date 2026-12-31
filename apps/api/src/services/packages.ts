@@ -10,6 +10,7 @@ import { parseManifest, type PooriaManifest } from '../lib/manifest.js';
 import { isValidPackageName } from '../lib/pkgname.js';
 import { compareVersions, isValidVersion, latestVersion, satisfies } from '../lib/semver.js';
 import { renderMarkdown } from '../lib/markdown.js';
+import { likeContains, ftsMatchExpression } from '../lib/fts.js';
 import { audit } from './audit.js';
 import type { PublicUser } from './auth.js';
 
@@ -138,6 +139,17 @@ export function inspectArchive(buffer: Buffer, cfg: Config): ArchiveInspection {
   }
   const manifest = parsed.manifest;
 
+  // A manifest that names its entry point must actually ship it: otherwise the
+  // package installs cleanly and only fails later, in the consumer's compiler.
+  // Packages that omit `main` keep the default behaviour (the CLI falls back to
+  // `src/main.pooria`), so dependency-only archives are not rejected.
+  const declaredMain = (manifestJson as Record<string, unknown>).main;
+  if (typeof declaredMain === 'string' && !zip.has(manifest.main)) {
+    throw ApiError.badRequest(
+      `Invalid .ppkg archive: the manifest entry point "${manifest.main}" is missing from the archive.`,
+    );
+  }
+
   // Every entry must live inside the package tree and never shadow the manifest
   // for another package name.
   for (const entry of zip.entries) {
@@ -221,15 +233,12 @@ export function listPackages(db: Db, opts: ListOptions): { items: PackageRow[]; 
   const params: (string | number)[] = [];
 
   if (opts.q) {
-    const terms = opts.q
-      .split(/\s+/)
-      .map((t) => t.replace(/["'*^:()-]/g, '').trim())
-      .filter(Boolean)
-      .slice(0, 8);
-    if (terms.length > 0) {
-      where.push('p.rowid IN (SELECT rowid FROM packages_fts WHERE packages_fts MATCH ?)');
-      params.push(terms.map((t) => `"${t}"*`).join(' AND '));
-    }
+    const match = ftsMatchExpression(opts.q);
+    // A query made only of punctuation has no searchable terms; return nothing
+    // rather than silently dropping the filter and listing the whole registry.
+    if (!match) return { items: [], total: 0 };
+    where.push('p.rowid IN (SELECT rowid FROM packages_fts WHERE packages_fts MATCH ?)');
+    params.push(match);
   }
   if (opts.category) {
     where.push('p.categories LIKE ?');
@@ -650,6 +659,12 @@ export function removeOwner(
   const target = db.get<{ id: string; username: string }>('SELECT id, username FROM users WHERE username = ?', username.toLowerCase());
   if (!target) throw ApiError.notFound('No such user.');
   if (target.id === pkg.owner_id) throw ApiError.conflict('The package owner cannot be removed.');
+  const membership = db.get(
+    'SELECT 1 AS ok FROM package_owners WHERE package_id = ? AND user_id = ?',
+    pkg.id,
+    target.id,
+  );
+  if (!membership) throw ApiError.notFound(`${target.username} is not a maintainer of this package.`);
   db.run('DELETE FROM package_owners WHERE package_id = ? AND user_id = ?', pkg.id, target.id);
   audit(db, {
     actorId: user.id,

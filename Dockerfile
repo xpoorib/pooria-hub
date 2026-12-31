@@ -13,7 +13,10 @@ RUN apt-get update \
 WORKDIR /src
 COPY package.json ./
 COPY tooling/fetch-pooria.mjs ./tooling/fetch-pooria.mjs
-RUN node tooling/fetch-pooria.mjs
+# Build the exact upstream revision the repository is pinned to, so the image's
+# `por` matches vendor/pooria/SOURCE.json instead of floating with upstream main.
+COPY vendor/pooria/SOURCE.json ./vendor/pooria/SOURCE.json
+RUN POORIA_REF="$(node -p "require('./vendor/pooria/SOURCE.json').commit")" node tooling/fetch-pooria.mjs
 
 # -------------------------------------------------------------------- build ---
 FROM toolchain AS build

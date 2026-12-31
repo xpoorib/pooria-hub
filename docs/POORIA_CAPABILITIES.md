@@ -2,8 +2,11 @@
 
 This document records what was verified about POORIA 0.1.0 while building the
 Hub. Every claim below was checked against the upstream source at commit
-`b52ee819d0db11346a1edef8ec707cb721896152` and, where it says *executed*, against
+`c346c1c121d65733a61b16bea3baedefc8c06f7f` and, where it says *executed*, against
 the built `por` binary. Nothing is inferred from the upstream README alone.
+The pin was later re-checked at `c346c1c` (quoted local modules and cycle
+diagnostics landed upstream in between); the unit, content, e2e and
+registry-install suites were all re-run against that revision and pass.
 
 ## 1. Language and toolchain — verified by execution
 
