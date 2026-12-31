@@ -1,6 +1,7 @@
 import { nowIso, type Db } from '../db/index.js';
 import { ApiError } from '../lib/errors.js';
 import { newId, slugify } from '../lib/ids.js';
+import { likeContains } from '../lib/fts.js';
 import { audit } from './audit.js';
 import type { PublicUser } from './auth.js';
 
@@ -65,8 +66,8 @@ export function listProjects(
   const where = ["p.deleted_at IS NULL", "p.status = 'published'"];
   const params: (string | number)[] = [];
   if (opts.q) {
-    where.push('(p.name LIKE ? OR p.description LIKE ?)');
-    params.push(`%${opts.q}%`, `%${opts.q}%`);
+    where.push("(p.name LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')");
+    params.push(likeContains(opts.q), likeContains(opts.q));
   }
   if (opts.tag) {
     where.push('p.tags LIKE ?');

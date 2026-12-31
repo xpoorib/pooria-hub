@@ -2,6 +2,7 @@ import { nowIso, type Db } from '../db/index.js';
 import { ApiError } from '../lib/errors.js';
 import { newId } from '../lib/ids.js';
 import { renderMarkdown } from '../lib/markdown.js';
+import { ftsMatchExpression } from '../lib/fts.js';
 import { audit } from './audit.js';
 import type { PublicUser } from './auth.js';
 
@@ -114,15 +115,10 @@ export function listDiscussions(db: Db, opts: ListDiscussionsOptions) {
   const where = ['d.deleted_at IS NULL'];
   const params: (string | number)[] = [];
   if (opts.q) {
-    const terms = opts.q
-      .split(/\s+/)
-      .map((t) => t.replace(/["'*^:()-]/g, '').trim())
-      .filter(Boolean)
-      .slice(0, 8);
-    if (terms.length) {
-      where.push('d.rowid IN (SELECT rowid FROM discussions_fts WHERE discussions_fts MATCH ?)');
-      params.push(terms.map((t) => `"${t}"*`).join(' AND '));
-    }
+    const match = ftsMatchExpression(opts.q);
+    if (!match) return { rows: [], total: 0 };
+    where.push('d.rowid IN (SELECT rowid FROM discussions_fts WHERE discussions_fts MATCH ?)');
+    params.push(match);
   }
   if (opts.category) {
     where.push('d.category = ?');

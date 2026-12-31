@@ -1,5 +1,6 @@
 import type { Db } from '../db/index.js';
 import type { DocStore } from './docs.js';
+import { likeContains } from '../lib/fts.js';
 import { listPackages, summarizePackage } from './packages.js';
 import { listDiscussions, discussionSummary } from './community.js';
 import { listProjects } from './projects.js';
@@ -16,9 +17,15 @@ export interface SearchResults {
 
 /** One query across every searchable surface, each capped to stay responsive. */
 export function globalSearch(db: Db, docs: DocStore, query: string, limit = 5): SearchResults {
-  const packages = listPackages(db, { q: query, limit, offset: 0, sort: 'relevance' }).items.map((row) =>
-    summarizePackage(db, row),
-  );
+  // Deprecated packages stay in the global results (flagged as deprecated) so
+  // that users looking for a retired name still find its migration guidance.
+  const packages = listPackages(db, {
+    q: query,
+    limit,
+    offset: 0,
+    sort: 'relevance',
+    includeDeprecated: true,
+  }).items.map((row) => summarizePackage(db, row));
   const discussions = listDiscussions(db, { q: query, limit, offset: 0, sort: 'recent' }).rows.map((row) =>
     discussionSummary(db, row),
   );
@@ -27,10 +34,11 @@ export function globalSearch(db: Db, docs: DocStore, query: string, limit = 5): 
   const lessons = db
     .all<{ slug: string; title: string; summary: string; track: string }>(
       `SELECT slug, title, summary, track FROM lessons
-       WHERE title LIKE ? OR summary LIKE ? OR content LIKE ? ORDER BY track, position LIMIT ?`,
-      `%${query}%`,
-      `%${query}%`,
-      `%${query}%`,
+       WHERE title LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\'
+       ORDER BY track, position LIMIT ?`,
+      likeContains(query),
+      likeContains(query),
+      likeContains(query),
       limit,
     )
     .map((row) => ({ slug: row.slug, title: row.title, summary: row.summary, track: row.track }));
